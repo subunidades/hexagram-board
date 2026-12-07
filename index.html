@@ -103,29 +103,29 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
 
 <div class="wrap">
   <div>
-    <section class="view" id="v-board" role="tabpanel" aria-labelledby="t-board">
+    <div class="view" id="v-board" role="tabpanel" aria-labelledby="t-board">
       <p class="vnote">Rows are the upper trigram, columns the lower. Bit 0 is top-left. The marked diagonal holds the eight doubled trigrams.</p>
       <div class="board" id="board" role="group" aria-label="Hexagram bit board"></div>
-    </section>
+    </div>
 
-    <section class="view" id="v-kw" role="tabpanel" aria-labelledby="t-kw" hidden>
+    <div class="view" id="v-kw" role="tabpanel" aria-labelledby="t-kw" hidden>
       <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right. The gap after each cell separates the 32 pairs; every pair is either an upside-down turn or the line-by-line opposite of its partner.</p>
       <div class="board kw" id="kwgrid" role="group" aria-label="King Wen sequence"></div>
-    </section>
+    </div>
 
-    <section class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
+    <div class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
       <p class="vnote">Binary (Fu Xi) order from Qian at the top, running counterclockwise. Opposite points on the circle are complements, so selecting one marks its mirror with a line.</p>
       <svg id="circle" viewBox="-250 -250 500 500" role="group" aria-label="Fu Xi circle"></svg>
-    </section>
+    </div>
 
-    <section class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
+    <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
       <p class="vnote" id="treeNote">Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
-    </section>
-    <section class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
+    </div>
+    <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
       <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
       <svg id="thoth" viewBox="-250 -250 500 500" role="group" aria-label="Thoth forces"></svg>
-    </section>
+    </div>
   </div>
 
   <aside>
