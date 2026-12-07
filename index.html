@@ -63,6 +63,9 @@ h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:60
 }
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 
+aside,
+.panel{min-width:0}
+
 .view{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2vw, 14px);border-radius:2px}
 .view[hidden]{display:none}
 .vnote{font-size:.82rem;color:var(--mute);margin:0 0 10px;line-height:1.45}
@@ -159,13 +162,13 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 .mb.cur,.bt.cur{outline:2px solid var(--focus);outline-offset:0;position:relative;z-index:1}
 .mb:focus-visible{outline:3px solid var(--focus)}
 
-.bits-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-.bits{font-family:var(--mono);font-size:clamp(.68rem, 1.75vw, .8rem);display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;min-width:max-content}
+.bits-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.bits{font-family:var(--mono);font-size:clamp(.72rem, 1.5vw, .82rem);display:grid;grid-template-columns:max-content max-content;gap:3px 10px;align-items:center;width:max-content}
 .bits .bl{color:var(--mute);font-size:.68rem;white-space:nowrap}
 .bt{
   display:inline-flex;align-items:center;justify-content:center;
-  width:clamp(1.25ch, 3.2vw, 1.5ch);min-height:28px;
-  text-align:center;color:var(--dim);cursor:pointer;touch-action:manipulation;
+  width:1.6em;min-width:20px;min-height:28px;padding:0 2px;
+  text-align:center;color:var(--dim);cursor:pointer;touch-action:manipulation;border-radius:2px;
 }
 .bt.on{color:var(--ink);font-weight:700}
 .bits .bw{display:inline-flex;gap:clamp(1px, .4vw, 3px)}
@@ -685,7 +688,7 @@ function cubeArc(u,l){
 function drawCube(){
   litArcs('cube',cubeLit,cubeArc);cArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
-  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)','pointer-events':'none'},cArcs);sel.add(f>>3);sel.add(f&7);}
+  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)','pointer-events':'none'},cArcs);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
   if(pendingUpper!==null)sel.add(pendingUpper);
   cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
