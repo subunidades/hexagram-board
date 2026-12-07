@@ -70,6 +70,22 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:.
 dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
 .glyph{font-size:2.6rem;line-height:1;float:right;margin-left:10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
 .note{font-size:.8rem;color:var(--mute)}
+
+.mhead{font-size:.78rem;color:var(--mute);margin:12px 0 4px}
+.mini{display:grid;grid-template-columns:auto repeat(8,1fr);gap:2px;align-items:center;font-size:.62rem;color:var(--mute)}
+.mini .rl{padding-right:4px;text-align:right;white-space:nowrap;color:var(--ink)}
+.mini .cl{text-align:center;overflow:hidden}
+.mb{aspect-ratio:1;border:1px solid var(--line);background:var(--paper);padding:0;cursor:pointer;color:var(--ink)}
+.mb[aria-pressed=true]{background:var(--on);border-color:var(--on)}
+.mb.cur,.bt.cur{outline:2px solid var(--focus);outline-offset:0;position:relative;z-index:1}
+.mb:focus-visible{outline:3px solid var(--focus)}
+.bits{font-family:var(--mono);font-size:.78rem;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:center}
+.bits .bl{color:var(--mute);font-size:.66rem;white-space:nowrap}
+.bt{display:inline-block;width:1.15ch;text-align:center;color:var(--dim);cursor:pointer}
+.bt.on{color:var(--ink);font-weight:700}
+.bits .bw{letter-spacing:.35ch}
+.eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums}
+.eq code{font-family:var(--mono)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -116,7 +132,11 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
     <div class="panel">
       <h2>Mask</h2>
       <div class="mask" id="maskOut"></div>
-      <div class="bin" id="binOut"></div>
+      <div class="mhead">Picture: each square is one bit (dark = 1). Row = upper trigram, column = lower trigram.</div>
+      <div class="mini" id="mini"></div>
+      <div class="mhead">Number: the same 64 bits written out, highest bit (63) on the left of the top line. Each line is one upper trigram.</div>
+      <div class="bits" id="bitsStrip"></div>
+      <div class="eq" id="eq">Hover a hexagram, square or digit to see where its bit sits.</div>
       <div class="row"><label class="note" for="maskIn" style="width:100%">Enter a hex mask</label>
         <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" aria-describedby="maskNote">
       </div>
@@ -204,7 +224,7 @@ function paintHl(){
   boardCells.forEach((c,i)=>c.classList.toggle('hl',b!==null&&((i>>3)===(b>>3)||(i&7)===(b&7))));
   kwCells.forEach(c=>c.classList.remove('hl'));
   if(b!==null){const kw=hexByBit[b].kw,pair=Math.floor((kw-1)/2)*2+1;[pair,pair+1].forEach(k=>kwCells[k-1].classList.add('hl'));}
-  drawCircleLinks(); drawTree(); drawThoth();
+  drawCircleLinks(); drawTree(); drawThoth(); if(typeof paintMask==='function')paintMask();
 }
 function clearHl(){hlBit=null;paintHl();}
 
@@ -386,6 +406,48 @@ function drawThoth(){
   thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
+
+/* ---------- mask readout (picture + number) ---------- */
+const mini=$('mini'), miniBtns=[], bitSpans=[], strip=$('bitsStrip');
+mini.insertAdjacentHTML('beforeend','<span></span>');
+for(let c=0;c<8;c++)mini.insertAdjacentHTML('beforeend',`<span class="cl" title="lower ${T[c][0]}">${T[c][0].replace('’','').slice(0,4)}</span>`);
+for(let r=0;r<8;r++){
+  mini.insertAdjacentHTML('beforeend',`<span class="rl">${T[r][0]} ${r.toString(2).padStart(3,'0')}</span>`);
+  for(let c=0;c<8;c++){
+    const bit=r*8+c,b=document.createElement('button');
+    b.type='button';b.className='mb';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',aria(bit));
+    b.addEventListener('click',()=>flip(bit));
+    ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
+    b.addEventListener('mouseleave',clearHl);
+    miniBtns[bit]=b;mini.appendChild(b);
+  }
+}
+for(let r=7;r>=0;r--){
+  strip.insertAdjacentHTML('beforeend',`<span class="bl">${T[r][0]} · bits ${r*8+7}–${r*8}</span>`);
+  const w=document.createElement('span');w.className='bw';
+  for(let c=7;c>=0;c--){
+    const bit=r*8+c,t=document.createElement('span');t.className='bt';t.textContent='0';t.dataset.bit=bit;
+    t.addEventListener('mouseenter',()=>show(bit));t.addEventListener('mouseleave',clearHl);t.addEventListener('click',()=>flip(bit));
+    bitSpans[bit]=t;w.appendChild(t);
+  }
+  strip.appendChild(w);
+}
+function paintMask(){
+  const f=hlBit!==null?hlBit:selected;
+  for(let i=0;i<64;i++){
+    const on=isOn(i);
+    miniBtns[i].setAttribute('aria-pressed',on);
+    bitSpans[i].textContent=on?'1':'0';bitSpans[i].classList.toggle('on',on);
+    miniBtns[i].classList.toggle('cur',i===f);bitSpans[i].classList.toggle('cur',i===f);
+  }
+  const e=$('eq');
+  if(f===null){e.textContent='Hover a hexagram, square or digit to see where its bit sits.';return;}
+  const u=f>>3,l=f&7,h=hexByBit[f];
+  e.innerHTML=`<strong>#${h.kw} ${h.name}</strong>: upper <code>${u.toString(2).padStart(3,'0')}</code> (${T[u][0]}), lower <code>${l.toString(2).padStart(3,'0')}</code> (${T[l][0]})<br>`+
+    `bit = ${u} × 8 + ${l} = <strong>${f}</strong> &nbsp;·&nbsp; 6-bit <code>${f.toString(2).padStart(6,'0')}</code> &nbsp;·&nbsp; value <code>1 &lt;&lt; ${f}</code> = <code>0x${(1n<<BigInt(f)).toString(16).padStart(16,'0')}</code><br>`+
+    `This bit is <strong>${isOn(f)?'1 (set)':'0 (clear)'}</strong>.`;
+}
+
 /* ---------- mask UI ---------- */
 function render(){
   const mode=$('labelMode').value; let n=0;
@@ -395,7 +457,7 @@ function render(){
   paintCircle(); drawCircleLinks(); drawTree(); drawThoth();
   const hx=mask.toString(16).padStart(16,'0');
   $('maskOut').textContent='0x'+hx;
-  $('binOut').innerHTML=mask.toString(2).padStart(64,'0').match(/.{8}/g).join('<br>');
+  paintMask();
   $('count').textContent=n+' of 64 set.';
   const inp=$('maskIn'); if(document.activeElement!==inp)inp.value=hx;
 }
