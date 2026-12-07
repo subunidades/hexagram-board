@@ -165,28 +165,25 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
   font-size:clamp(.72rem, 1.3vw, .82rem);
   display:flex;
   flex-direction:column;
-  gap:6px;
-  width:100%;
+  gap:4px;
 }
 .bit-row{
   display:flex;
-  flex-wrap:wrap;
   align-items:center;
-  justify-content:space-between;
-  gap:4px 10px;
-  padding:2px 0;
+  justify-content:flex-start;
+  gap:10px;
 }
 .bits .bl{
   color:var(--mute);
-  font-size:.72rem;
+  font-size:.7rem;
   white-space:nowrap;
-  flex:0 0 auto;
+  flex:0 0 92px;
 }
 .bits .bw{
   display:inline-flex;
   flex-wrap:nowrap;
   align-items:center;
-  gap:3px;
+  gap:4px;
   flex:0 0 auto;
 }
 .bt{
@@ -204,11 +201,11 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 .bt.on{color:var(--ink);font-weight:700}
 
 @media(max-width:480px){
-  .bits{gap:8px}
-  .bit-row{gap:3px 8px;padding:3px 0}
-  .bits .bl{font-size:.68rem}
-  .bits .bw{gap:2px}
-  .bt{width:20px;min-height:30px}
+  .bits{gap:6px}
+  .bit-row{gap:8px}
+  .bits .bl{font-size:.66rem;flex:0 0 82px}
+  .bits .bw{gap:3px}
+  .bt{width:19px;min-height:30px}
 }
 
 .eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
