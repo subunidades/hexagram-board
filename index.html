@@ -99,8 +99,8 @@ h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:60
 .ln.y i{width:100%}.ln.n i{width:44%}
 .lbl{font-size:clamp(.5rem, 1.35vw, .66rem);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 
-.pending{min-height:1.4em;margin:-4px 0 8px;font-size:.82rem;line-height:1.4;color:var(--focus)}
-@media(max-width:600px){.pending{min-height:2.8em}}
+.pending{margin-top:8px;font-size:.82rem;line-height:1.4;font-weight:600;color:var(--ink)}
+.pending:empty{display:none}
 /* SVG views */
 svg{display:block;width:100%;height:auto;max-height:min(76dvh, 620px);touch-action:manipulation}
 .node{cursor:pointer;outline:none;touch-action:manipulation}
@@ -138,6 +138,7 @@ select.ctrl{background:var(--panel);width:100%}
 
 .choice-group{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
 .choice{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);cursor:pointer;touch-action:manipulation}
+.choice.compact{min-height:30px;margin:0 0 4px}
 .choice input{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
 
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem}
@@ -207,20 +208,20 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
       <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
-      <div class="pending" id="treeStatus" aria-live="polite"></div>
-      <label class="choice note" style="margin:0 0 8px"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
+      <label class="choice note compact"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
+      <div class="pending" id="treeStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
       <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
-      <div class="pending" id="thothStatus" aria-live="polite"></div>
-      <label class="choice note" style="margin:0 0 8px"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
+      <label class="choice note compact"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
       <svg id="thoth" viewBox="-275 -275 550 550" role="group" aria-label="Thoth forces"></svg>
+      <div class="pending" id="thothStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
       <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
-      <div class="pending" id="cubeStatus" aria-live="polite"></div>
       <svg id="cube" viewBox="-250 -250 500 450" role="group" aria-label="Trigram cube"></svg>
+      <div class="pending" id="cubeStatus" aria-live="polite"></div>
     </div>
   </div>
 
@@ -765,7 +766,7 @@ function loadFromUrl(){
 /* ---------- hover and focus on graph nodes, notes, keys ---------- */
 const NOTE0={};['treeNote','thothNote','cubeNote'].forEach(id=>NOTE0[id]=$(id).textContent);
 function paintNotes(){
-  ['tree','thoth','cube'].forEach(k=>{$(k+'Status').textContent=pendingUpper===null?'':`Upper: ${T[pendingUpper][0]}. Now pick the lower trigram (Escape cancels).`;});
+  ['tree','thoth','cube'].forEach(k=>{const st=$(k+'Status');st.textContent=pendingUpper===null?'':`Upper: ${T[pendingUpper][0]}. Now pick the lower trigram (Escape cancels).`;});
 }
 function nodeHover(g,t){
   ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>{if(pendingUpper!==null)show(pendingUpper*8+t);}));
