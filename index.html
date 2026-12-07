@@ -162,28 +162,36 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 .bits-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
 .bits{
   font-family:var(--mono);
-  font-size:clamp(.72rem, 1.4vw, .82rem);
+  font-size:clamp(.72rem, 1.3vw, .82rem);
   display:flex;
   flex-direction:column;
   gap:6px;
 }
 .bit-row{
   display:flex;
-  flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:4px 12px;
+  gap:10px;
+  padding:2px 0;
 }
 .bits .bl{
   color:var(--mute);
-  font-size:.7rem;
+  font-size:.72rem;
   white-space:nowrap;
+  flex:0 0 auto;
+}
+.bits .bw{
+  display:inline-flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:3px;
+  flex:0 0 auto;
 }
 .bt{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:clamp(18px, 2.2vw, 22px);
+  width:20px;
   min-height:28px;
   text-align:center;
   color:var(--dim);
@@ -192,17 +200,13 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
   border-radius:2px;
 }
 .bt.on{color:var(--ink);font-weight:700}
-.bits .bw{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:clamp(2px, .5vw, 5px);
-}
 
 @media(max-width:480px){
-  .bit-row{flex-direction:column;align-items:flex-start;gap:2px}
-  .bits .bw{gap:3px}
-  .bt{width:clamp(22px, 7.5vw, 28px);min-height:30px}
+  .bits{gap:8px}
+  .bit-row{gap:8px;padding:3px 0}
+  .bits .bl{font-size:.68rem}
+  .bits .bw{gap:2px}
+  .bt{width:19px;min-height:30px}
 }
 
 .eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
@@ -659,7 +663,7 @@ for(let r=0;r<8;r++){
 for(let r=7;r>=0;r--){
   const row=document.createElement('div');
   row.className='bit-row';
-  row.insertAdjacentHTML('beforeend',`<span class="bl">${T[r][0]} · bits ${r*8+7}–${r*8}</span>`);
+  row.insertAdjacentHTML('beforeend',`<span class="bl">${T[r][0]} · ${r*8+7}–${r*8}</span>`);
   const w=document.createElement('span');w.className='bw';
   for(let c=7;c>=0;c--){
     const bit=r*8+c,t=document.createElement('span');t.className='bt';t.textContent='0';t.dataset.bit=bit;
