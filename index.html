@@ -12,7 +12,7 @@
   --on:#1c2530; --onfg:#f5f6f2; --focus:#b4412f; --dim:#a9b1ab;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   --sans:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
-  --tap:44px;
+  --tap:40px;
 }
 @media (prefers-color-scheme:dark){
   :root{--paper:#12181f;--panel:#1b232c;--ink:#e6e9e4;--mute:#93a0a9;--line:#2f3a45;--on:#e6e9e4;--onfg:#12181f;--focus:#ef8b73;--dim:#4a5762}
@@ -23,12 +23,12 @@ body{
   margin:0;
   background:var(--paper);
   color:var(--ink);
-  font:clamp(14.5px, 1vw + 11.5px, 15.5px)/1.5 var(--sans);
-  padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  font:clamp(14px, 1vw + 11px, 15.5px)/1.5 var(--sans);
+  padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   overflow-x:clip;
 }
-h1{font-size:clamp(1.2rem, 2.2vw + .75rem, 1.42rem);margin:0 0 4px;font-weight:600;line-height:1.2}
-.sub{color:var(--mute);margin:0 0 14px;max-width:72ch;font-size:clamp(.88rem, .4vw + .8rem, .94rem)}
+h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:600;line-height:1.2}
+.sub{color:var(--mute);margin:0 0 14px;max-width:72ch;font-size:.92rem}
 
 /* Tabs: scrollable row on small screens, wrapping bar on wide screens */
 .tabs{
@@ -43,9 +43,9 @@ h1{font-size:clamp(1.2rem, 2.2vw + .75rem, 1.42rem);margin:0 0 4px;font-weight:6
 }
 @media(min-width:720px){.tabs{flex-wrap:wrap;overflow-x:visible}}
 .tab{
-  font:inherit;font-size:.9rem;background:none;border:0;
+  font:inherit;font-size:.88rem;background:none;border:0;
   border-bottom:3px solid transparent;color:var(--mute);
-  padding:10px 13px;min-height:var(--tap);
+  padding:10px 12px;min-height:var(--tap);
   cursor:pointer;margin-bottom:-1px;white-space:nowrap;flex:0 0 auto;
   scroll-snap-align:start;touch-action:manipulation;
 }
@@ -56,33 +56,29 @@ h1{font-size:clamp(1.2rem, 2.2vw + .75rem, 1.42rem);margin:0 0 4px;font-weight:6
 /* Main responsive layout */
 .wrap{
   display:grid;
-  grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr);
+  grid-template-columns:minmax(0, 1.45fr) minmax(290px, 1fr);
   gap:clamp(14px, 2.5vw, 24px);
   max-width:1160px;
   align-items:start;
 }
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 
-.stage,
-aside,
-.panel{min-width:0}
-
 .view{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2vw, 14px);border-radius:2px}
 .view[hidden]{display:none}
-.vnote{font-size:clamp(.82rem, .35vw + .75rem, .86rem);color:var(--mute);margin:0 0 10px;line-height:1.45}
+.vnote{font-size:.82rem;color:var(--mute);margin:0 0 10px;line-height:1.45}
 
 /* Boards */
-.board{display:grid;grid-template-columns:clamp(34px, 8.5vw, 48px) repeat(8,minmax(0,1fr));gap:clamp(2px, .6vw, 4px)}
-.board.kw{grid-template-columns:repeat(2,minmax(0,1fr)) clamp(2px, .8vw, 6px) repeat(2,minmax(0,1fr)) clamp(2px, .8vw, 6px) repeat(2,minmax(0,1fr)) clamp(2px, .8vw, 6px) repeat(2,minmax(0,1fr))}
-.axis{font-size:clamp(.58rem, 1.5vw, .72rem);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.12;padding:2px 1px;min-width:0;overflow:hidden}
+.board{display:grid;grid-template-columns:clamp(30px, 7vw, 46px) repeat(8,minmax(0,1fr));gap:clamp(2px, .6vw, 4px)}
+.board.kw{grid-template-columns:repeat(2,minmax(0,1fr)) clamp(3px,1vw,6px) repeat(2,minmax(0,1fr)) clamp(3px,1vw,6px) repeat(2,minmax(0,1fr)) clamp(3px,1vw,6px) repeat(2,minmax(0,1fr))}
+.axis{font-size:clamp(.56rem, 1.35vw, .72rem);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:2px 1px;min-width:0;overflow:hidden}
 .axis b{display:block;color:var(--ink);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.corner{font-size:clamp(.54rem, 1.35vw, .65rem);color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px;line-height:1.08;text-align:right}
+.corner{font-size:clamp(.5rem, 1.1vw, .65rem);color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px;line-height:1.05;text-align:right}
 
 .cell{
-  position:relative;aspect-ratio:1;min-width:0;min-height:34px;
+  position:relative;aspect-ratio:1;min-width:0;
   border:1px solid var(--line);background:var(--panel);color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(2px, .7vw, 5px);padding:clamp(2px, .55vw, 4px);
+  gap:clamp(2px, .7vw, 5px);padding:clamp(2px, .6vw, 4px);
   cursor:pointer;font:inherit;touch-action:manipulation;border-radius:1px;
   transition:background .12s,color .12s;
 }
@@ -95,17 +91,16 @@ aside,
 
 @media(max-width:440px){.board.kw{gap:2px}}
 .board.kw .cell.c2:not([aria-pressed=true]){background:var(--paper)}
-.board.kw .cell.opp::before{content:"";position:absolute;top:3px;left:3px;width:6px;height:6px;border:1.5px solid currentColor;border-radius:50%}
+.board.kw .cell.opp::before{content:"";position:absolute;top:3px;left:3px;width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%}
 
-.hexa{display:flex;flex-direction:column;gap:clamp(1.5px, .45vw, 2.5px);width:66%;max-width:38px}
-.ln{display:flex;justify-content:space-between;height:clamp(2px, .6vw, 3px)}
+.hexa{display:flex;flex-direction:column;gap:clamp(1.5px, .45vw, 2.5px);width:64%;max-width:38px}
+.ln{display:flex;justify-content:space-between;height:clamp(2px, .55vw, 3px)}
 .ln i{display:block;height:100%;background:currentColor}
 .ln.y i{width:100%}.ln.n i{width:44%}
-.lbl{font-size:clamp(.54rem, 1.5vw, .68rem);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+.lbl{font-size:clamp(.5rem, 1.35vw, .66rem);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 
-.pending{margin-top:8px;font-size:.86rem;line-height:1.4;font-weight:600;color:var(--ink)}
+.pending{margin-top:8px;font-size:.82rem;line-height:1.4;font-weight:600;color:var(--ink)}
 .pending:empty{display:none}
-
 /* SVG views */
 svg{display:block;width:100%;height:auto;max-height:min(76dvh, 620px);touch-action:manipulation}
 .node{cursor:pointer;outline:none;touch-action:manipulation}
@@ -114,25 +109,25 @@ svg{display:block;width:100%;height:auto;max-height:min(76dvh, 620px);touch-acti
 .focusring{fill:none;stroke:none}
 
 /* Side panels */
-.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(12px, 2.2vw, 18px);margin-bottom:14px;border-radius:2px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(12px, 2vw, 15px);margin-bottom:12px;border-radius:2px}
 .panel:last-child{margin-bottom:0}
-.panel h2{font-size:.98rem;margin:0 0 10px;font-weight:600}
-.mask{font-family:var(--mono);font-size:clamp(.84rem, 2.2vw, .98rem);word-break:break-all;padding:9px 10px;background:var(--paper);border:1px solid var(--line)}
+.panel h2{font-size:.95rem;margin:0 0 8px;font-weight:600}
+.mask{font-family:var(--mono);font-size:clamp(.82rem, 2.1vw, .96rem);word-break:break-all;padding:6px 8px;background:var(--paper);border:1px solid var(--line)}
 .mask-in{
   width:100%;min-height:var(--tap);
-  font:inherit;font-family:var(--mono);font-size:.92rem;
+  font:inherit;font-family:var(--mono);
   padding:8px 10px;border:1px solid var(--line);
   background:var(--paper);color:var(--ink);border-radius:2px;
 }
 .mask-in:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .mask-in.bad{border-color:var(--focus)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.row.tight{gap:8px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.row.tight{gap:6px;margin-top:6px}
 .row.nowrap{flex-wrap:nowrap}
 
 button.b,select.ctrl{
-  font:inherit;font-size:.88rem;
-  min-height:var(--tap);padding:8px 12px;
+  font:inherit;font-size:.84rem;
+  min-height:var(--tap);padding:6px 11px;
   border:1px solid var(--ink);background:transparent;color:var(--ink);
   cursor:pointer;touch-action:manipulation;border-radius:2px;
 }
@@ -141,22 +136,22 @@ button.b:active{background:var(--ink);color:var(--paper)}
 button.b:focus-visible,select.ctrl:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 select.ctrl{background:var(--panel);width:100%}
 
-.choice-group{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;margin-bottom:4px;align-items:center}
-.choice{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);cursor:pointer;touch-action:manipulation}
-.choice.compact{min-height:36px;margin:0 0 6px}
-.choice input{width:19px;height:19px;margin:0;accent-color:var(--ink);cursor:pointer;flex:0 0 auto}
+.choice-group{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.choice{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);cursor:pointer;touch-action:manipulation}
+.choice.compact{min-height:30px;margin:0 0 4px}
+.choice input{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
 
-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:.9rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem}
 dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:break-word}
-.glyph{font-size:clamp(2.1rem, 7.5vw, 2.75rem);line-height:1;float:right;margin:0 0 8px 10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
-.note{font-size:.84rem;color:var(--mute);line-height:1.45}
+.glyph{font-size:clamp(2rem, 7vw, 2.7rem);line-height:1;float:right;margin:0 0 8px 10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
+.note{font-size:.82rem;color:var(--mute);line-height:1.4}
 
-.mhead{font-size:.82rem;color:var(--mute);margin:14px 0 8px;line-height:1.4}
-.mini{display:grid;grid-template-columns:minmax(52px, auto) repeat(8,minmax(0,1fr));gap:3px;align-items:center;font-size:clamp(.56rem, 1.45vw, .66rem);color:var(--mute)}
-.mini .rl{padding-right:5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.mini .cl{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:2px}
+.mhead{font-size:.78rem;color:var(--mute);margin:12px 0 6px;line-height:1.35}
+.mini{display:grid;grid-template-columns:minmax(44px, auto) repeat(8,minmax(0,1fr));gap:2px;align-items:center;font-size:clamp(.52rem, 1.3vw, .64rem);color:var(--mute)}
+.mini .rl{padding-right:4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.mini .cl{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mb{
-  aspect-ratio:1;min-width:0;min-height:clamp(22px, 5vw, 26px);
+  aspect-ratio:1;min-width:0;min-height:clamp(18px, 4.2vw, 24px);
   border:1px solid var(--line);background:var(--paper);padding:0;
   cursor:pointer;color:var(--ink);touch-action:manipulation;
 }
@@ -164,22 +159,54 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 .mb.cur,.bt.cur{outline:2px solid var(--focus);outline-offset:0;position:relative;z-index:1}
 .mb:focus-visible{outline:3px solid var(--focus)}
 
-.bits-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 4px;margin-top:4px}
-.bits{font-family:var(--mono);font-size:clamp(.78rem, 1.8vw, .84rem);display:grid;grid-template-columns:max-content max-content;gap:8px 12px;align-items:center;width:max-content}
-.bits .bl{color:var(--mute);font-size:.72rem;line-height:1.3;padding:2px 0;white-space:nowrap}
+.bits-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.bits{
+  font-family:var(--mono);
+  font-size:clamp(.72rem, 1.4vw, .82rem);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.bit-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 12px;
+}
+.bits .bl{
+  color:var(--mute);
+  font-size:.7rem;
+  white-space:nowrap;
+}
 .bt{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:1.75em;min-width:26px;min-height:34px;padding:0 3px;margin:1px 0;
-  text-align:center;color:var(--dim);cursor:pointer;touch-action:manipulation;border-radius:2px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:clamp(18px, 2.2vw, 22px);
+  min-height:28px;
+  text-align:center;
+  color:var(--dim);
+  cursor:pointer;
+  touch-action:manipulation;
+  border-radius:2px;
 }
 .bt.on{color:var(--ink);font-weight:700}
-.bits .bw{display:inline-flex;align-items:center;gap:clamp(3px, .7vw, 5px)}
+.bits .bw{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:clamp(2px, .5vw, 5px);
+}
 
-.eq{font-size:.84rem;margin-top:14px;padding:10px 12px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:480px){
+  .bit-row{flex-direction:column;align-items:flex-start;gap:2px}
+  .bits .bw{gap:3px}
+  .bt{width:clamp(22px, 7.5vw, 28px);min-height:30px}
+}
+
+.eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
 .eq code{font-family:var(--mono)}
-
-.mask-panel .row{margin-top:14px}
-.mask-panel #maskNote{margin-top:8px;margin-bottom:4px}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -198,7 +225,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 </div>
 
 <div class="wrap">
-  <div class="stage">
+  <div>
     <div class="view" id="v-board" role="tabpanel" aria-labelledby="t-board">
       <p class="vnote">Rows are the upper trigram, columns the lower. Bit 0 is top-left. The marked diagonal holds the eight doubled trigrams.</p>
       <div class="board" id="board" role="group" aria-label="Hexagram bit board"></div>
@@ -211,7 +238,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 
     <div class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
       <p class="vnote">Binary (Fu Xi) order from Qian at the top, running counterclockwise. Opposite points on the circle are complements, so selecting one marks its mirror with a line.</p>
-      <svg id="circle" viewBox="-242 -242 484 484" role="group" aria-label="Fu Xi circle"></svg>
+      <svg id="circle" viewBox="-250 -250 500 500" role="group" aria-label="Fu Xi circle"></svg>
     </div>
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
@@ -220,23 +247,21 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
       <div class="pending" id="treeStatus" aria-live="polite"></div>
     </div>
-
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
       <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
       <label class="choice note compact"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
-      <svg id="thoth" viewBox="-262 -262 524 524" role="group" aria-label="Thoth forces"></svg>
+      <svg id="thoth" viewBox="-275 -275 550 550" role="group" aria-label="Thoth forces"></svg>
       <div class="pending" id="thothStatus" aria-live="polite"></div>
     </div>
-
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
       <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
-      <svg id="cube" viewBox="-240 -235 480 435" role="group" aria-label="Trigram cube"></svg>
+      <svg id="cube" viewBox="-250 -250 500 450" role="group" aria-label="Trigram cube"></svg>
       <div class="pending" id="cubeStatus" aria-live="polite"></div>
     </div>
   </div>
 
   <aside>
-    <div class="panel mask-panel">
+    <div class="panel">
       <h2>Mask</h2>
       <div class="mask" id="maskOut"></div>
       <div class="mhead">Picture: each square is one bit (dark = 1). Row = upper trigram, column = lower trigram.</div>
@@ -248,7 +273,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
         <label class="note" for="maskIn" style="width:100%">Enter a hex mask</label>
         <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="maskNote">
       </div>
-      <div class="note" id="maskNote">Up to 16 hex digits. <span id="count"></span></div>
+      <div class="note" id="maskNote" style="margin-top:4px">Up to 16 hex digits. <span id="count"></span></div>
       <div class="choice-group" role="radiogroup" aria-label="What a tap or click does">
         <label class="choice note"><input type="radio" name="cm" value="flip" checked> Flip bit</label>
         <label class="choice note"><input type="radio" name="cm" value="select"> Select only</label>
@@ -267,7 +292,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
       <h2>Share and presets</h2>
       <label class="note" for="linkOut">Link to this exact mask and view</label>
       <div class="row tight nowrap">
-        <input class="mask-in" id="linkOut" readonly style="font-size:.8rem;min-width:0">
+        <input class="mask-in" id="linkOut" readonly style="font-size:.76rem;min-width:0">
         <button class="b" id="copyLink" type="button">Copy</button>
       </div>
       <div class="note" id="copyMsg" aria-live="polite" style="min-height:1.2em"></div>
@@ -348,7 +373,7 @@ function litArcs(key,layer,fn){
   for(let b=0;b<64;b++)if(isOn(b)){
     const d=fn(b>>3,b&7);
     make('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28,'pointer-events':'none'},layer);
-    const h=make('path',{d,fill:'none',stroke:'transparent','stroke-width':16,'pointer-events':'stroke',style:'cursor:pointer'},layer);
+    const h=make('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'pointer-events':'stroke',style:'cursor:pointer'},layer);
     h.addEventListener('mouseenter',()=>show(b));h.addEventListener('mouseleave',clearHl);h.addEventListener('click',()=>activate(b));
   }
 }
@@ -433,22 +458,22 @@ kwCells.forEach(b=>{
 
 /* ---------- 3 Fu Xi circle ---------- */
 const circle=$('circle'), cNodes=[];
-const R=205, link=make('line',{stroke:'var(--focus)','stroke-width':1.3,'stroke-dasharray':'4 3',opacity:0},circle);
+const R=205, link=make('line',{stroke:'var(--focus)','stroke-width':1.2,'stroke-dasharray':'4 3',opacity:0},circle);
 const ring=make('circle',{cx:0,cy:0,r:R,fill:'none',stroke:'var(--line)','stroke-width':1},circle);
-const cText=make('text',{x:0,y:8,'text-anchor':'middle','font-size':'64',fill:'var(--ink)','font-family':'"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif'},circle);
-const cText2=make('text',{x:0,y:46,'text-anchor':'middle','font-size':'16',fill:'var(--mute)'},circle);
+const cText=make('text',{x:0,y:8,'text-anchor':'middle','font-size':'60',fill:'var(--ink)','font-family':'"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif'},circle);
+const cText2=make('text',{x:0,y:44,'text-anchor':'middle','font-size':'14',fill:'var(--mute)'},circle);
 for(let k=0;k<64;k++){
   const bit=bitByK[k], ang=(-90-k*360/64)*Math.PI/180;
   const x=R*Math.cos(ang), y=R*Math.sin(ang), deg=ang*180/Math.PI+90;
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)})`,tabindex:0,role:'button','aria-label':aria(bit),'aria-pressed':'false'},circle);
-  make('rect',{x:-8.5,y:-9.5,width:17,height:19,fill:'var(--panel)',stroke:'none'},g);
+  make('rect',{x:-8,y:-9,width:16,height:18,fill:'var(--panel)',stroke:'none'},g);
   // outermost line = top line (bit5), innermost = bottom (bit0); local y negative = outward
   for(let i=0;i<6;i++){
     const yang=bit>>i&1, yy=6-i*2.1;
     if(yang)make('rect',{x:-6.5,y:yy-0.7,width:13,height:1.5,class:'ln'},g);
     else{make('rect',{x:-6.5,y:yy-0.7,width:5.2,height:1.5,class:'ln'},g);make('rect',{x:1.3,y:yy-0.7,width:5.2,height:1.5,class:'ln'},g);}
   }
-  make('rect',{x:-9.5,y:-10.5,width:19,height:21,class:'focusring'},g);
+  make('rect',{x:-9,y:-10,width:18,height:20,class:'focusring'},g);
   g.addEventListener('click',()=>flip(bit));
   g.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){flip(bit);e.preventDefault();}
@@ -505,11 +530,11 @@ PATHS.forEach(([a,b])=>{
 PATHS.forEach(([a,b])=>{
   const k=pathKey(a,b), info=PATHINFO[k], t=({'0-6':0.17,'6-9':0.35})[k]||0.5;
   const x=S[a][1]+(S[b][1]-S[a][1])*t, y=S[a][2]+(S[b][2]-S[a][2])*t;
-  const l1=`${info[0]} ${info[1]}`, l2=info[2], w=Math.max(l1.length,l2.length)*4.9+9;
+  const l1=`${info[0]} ${info[1]}`, l2=info[2], w=Math.max(l1.length,l2.length)*4.3+8;
   const g=make('g',{transform:`translate(${x} ${y})`,'pointer-events':'none'},pathLabels);
-  make('rect',{x:-w/2,y:-12,width:w,height:24,rx:2,fill:'var(--panel)',opacity:.94},g);
-  const a1=make('text',{y:-1,'text-anchor':'middle','font-size':'8.5',fill:'var(--ink)','font-weight':600},g);a1.textContent=l1;
-  const a2=make('text',{y:9,'text-anchor':'middle','font-size':'8.2',fill:'var(--mute)'},g);a2.textContent=l2;
+  make('rect',{x:-w/2,y:-11,width:w,height:22,fill:'var(--panel)',opacity:.92},g);
+  const a1=make('text',{y:-1,'text-anchor':'middle','font-size':'7.5',fill:'var(--ink)','font-weight':600},g);a1.textContent=l1;
+  const a2=make('text',{y:8,'text-anchor':'middle','font-size':'7.5',fill:'var(--mute)'},g);a2.textContent=l2;
 });
 $('showPaths').addEventListener('change',()=>{pathLabels.style.display=$('showPaths').checked?'':'none';});
 function pathFor(u,l){ // hexagram's upper/lower trigram -> path between those sephiroth
@@ -521,10 +546,10 @@ S.forEach((s,i)=>{
   const g=make('g',{class:'node',transform:`translate(${s[1]} ${s[2]})`},nodeLayer);
   if(used){g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',`${s[0]}, trigram ${T[s[3]][0]}`);}
   else g.style.cursor='default';
-  make('circle',{r:28,fill:'var(--panel)',stroke:used?'var(--ink)':'var(--dim)','stroke-width':used?1.9:1.2,'stroke-dasharray':s[0]==='Daath'?'3 3':'none',class:'body'},g);
-  const t1=make('text',{y:-2,'text-anchor':'middle','font-size':'10.2',fill:used?'var(--ink)':'var(--dim)','font-weight':used?600:400},g);t1.textContent=s[0];
-  if(used){const t2=make('text',{y:11,'text-anchor':'middle','font-size':'9.2',fill:'var(--mute)'},g);t2.textContent=T[s[3]][0]+' '+s[3].toString(2).padStart(3,'0');}
-  make('circle',{r:32,class:'focusring'},g);
+  make('circle',{r:27,fill:'var(--panel)',stroke:used?'var(--ink)':'var(--dim)','stroke-width':used?1.8:1.2,'stroke-dasharray':s[0]==='Daath'?'3 3':'none',class:'body'},g);
+  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'9.5',fill:used?'var(--ink)':'var(--dim)','font-weight':used?600:400},g);t1.textContent=s[0];
+  if(used){const t2=make('text',{y:11,'text-anchor':'middle','font-size':'8.5',fill:'var(--mute)'},g);t2.textContent=T[s[3]][0]+' '+s[3].toString(2).padStart(3,'0');}
+  make('circle',{r:31,class:'focusring'},g);
   if(used){
     g.addEventListener('click',()=>treePick(s[3]));
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){treePick(s[3]);e.preventDefault();}});
@@ -548,11 +573,12 @@ function drawTree(){
   if(pendingUpper!==null)sel.add(trigNode[pendingUpper]);
   for(const k in pathLines){pathLines[k].setAttribute('stroke','var(--line)');pathLines[k].setAttribute('stroke-width',1.5);}
   if(f!==null){const pf=pathFor(f>>3,f&7);if(pf){pathLines[pf.k].setAttribute('stroke','var(--focus)');pathLines[pf.k].setAttribute('stroke-width',3.5);}}
-  tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.9:1.2));});
+  tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
 }
 
+
 /* ---------- 5 Thoth forces ---------- */
-const thoth=$('thoth'), TR=190, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
+const thoth=$('thoth'), TR=195, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
 const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 const thChord={}, thLabels=make('g',{},thoth), placed=[];
@@ -563,32 +589,32 @@ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
 // label each linked pair with its path, trying positions along the line until one is clear
 for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
   const info=PATHINFO[pathKey(trigNode[i],trigNode[j])]; if(!info)continue;
-  const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*5.2+10,h=24;
+  const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*4.6+8,h=22;
   let pos=null;
   const ts=[];for(let k=0;k<=14;k++){ts.push(.5+k*.025,.5-k*.025);}
   const dxl=b[0]-a[0],dyl=b[1]-a[1],ll=Math.hypot(dxl,dyl),nx=-dyl/ll,ny=dxl/ll;
-  search:for(const off of [0,14,-14,28,-28])for(const t of ts){
+  search:for(const off of [0,13,-13,26,-26])for(const t of ts){
     const x=a[0]+dxl*t+nx*off,y=a[1]+dyl*t+ny*off;
-    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k),ex=Math.max(Math.abs(q[0]-x)-w/2,0),ey=Math.max(Math.abs(q[1]-y)-h/2,0);return Math.hypot(ex,ey)<40;});
+    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k),ex=Math.max(Math.abs(q[0]-x)-w/2,0),ey=Math.max(Math.abs(q[1]-y)-h/2,0);return Math.hypot(ex,ey)<38;});
     const hitsLabel=placed.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+2&&Math.abs(p[1]-y)<h+2);
     if(!hitsNode&&!hitsLabel){pos=[x,y];break search;}
   }
   if(!pos)pos=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   placed.push([pos[0],pos[1],w]);
   const g=make('g',{transform:`translate(${pos[0]} ${pos[1]})`,'pointer-events':'none'},thLabels);
-  make('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:2,fill:'var(--panel)',opacity:.94},g);
-  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'9',fill:'var(--ink)','font-weight':600},g);t1.textContent=l1;
-  const t2=make('text',{y:9.5,'text-anchor':'middle','font-size':'8.8',fill:'var(--mute)'},g);t2.textContent=l2;
+  make('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'var(--panel)',opacity:.93},g);
+  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'8',fill:'var(--ink)','font-weight':600},g);t1.textContent=l1;
+  const t2=make('text',{y:9,'text-anchor':'middle','font-size':'8',fill:'var(--mute)'},g);t2.textContent=l2;
 }
 $('showThPaths').addEventListener('change',()=>{thLabels.style.display=$('showThPaths').checked?'':'none';});
 
 for(let i=0;i<8;i++){
   const [x,y]=tp(i);
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`,tabindex:0,role:'button','aria-label':`${T[i][2]}, trigram ${T[i][0]}`},thoth);
-  make('circle',{r:35,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.9,class:'body'},g);
-  const t1=make('text',{y:-3,'text-anchor':'middle','font-size':'14','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][2];
-  const t2=make('text',{y:11.5,'text-anchor':'middle','font-size':'10.2',fill:'var(--mute)'},g);t2.textContent=T[i][0]+' '+i.toString(2).padStart(3,'0');
-  make('circle',{r:39,class:'focusring'},g);
+  make('circle',{r:34,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.8,class:'body'},g);
+  const t1=make('text',{y:-3,'text-anchor':'middle','font-size':'13','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][2];
+  const t2=make('text',{y:11,'text-anchor':'middle','font-size':'9.5',fill:'var(--mute)'},g);t2.textContent=T[i][0]+' '+i.toString(2).padStart(3,'0');
+  make('circle',{r:38,class:'focusring'},g);
   const pick=()=>thPick(i);
   g.addEventListener('click',pick);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick();e.preventDefault();}});
@@ -598,10 +624,10 @@ const TH_HINT=$('thothNote').textContent;
 function thPick(t){pickTri(t);}
 function thArc(u,l){
   const a=tp(u),b=tp(l);
-  if(u===l){const k=22,ox=a[0]/TR,oy=a[1]/TR;return `M${a[0]+ox*31-oy*14} ${a[1]+oy*31+ox*14} C${a[0]+ox*(31+k*2)-oy*40} ${a[1]+oy*(31+k*2)+ox*40} ${a[0]+ox*(31+k*2)+oy*40} ${a[1]+oy*(31+k*2)-ox*40} ${a[0]+ox*31+oy*14} ${a[1]+oy*31-ox*14}`;}
+  if(u===l){const k=22,ox=a[0]/TR,oy=a[1]/TR;return `M${a[0]+ox*30-oy*14} ${a[1]+oy*30+ox*14} C${a[0]+ox*(30+k*2)-oy*40} ${a[1]+oy*(30+k*2)+ox*40} ${a[0]+ox*(30+k*2)+oy*40} ${a[1]+oy*(30+k*2)-ox*40} ${a[0]+ox*30+oy*14} ${a[1]+oy*30-ox*14}`;}
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),off=(u<l?1:-1)*len*.12;
   // trim endpoints to node edge
-  const ux=dx/len,uy=dy/len,sx=a[0]+ux*35,sy=a[1]+uy*35,ex=b[0]-ux*39,ey=b[1]-uy*39;
+  const ux=dx/len,uy=dy/len,sx=a[0]+ux*34,sy=a[1]+uy*34,ex=b[0]-ux*38,ey=b[1]-uy*38;
   return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
 }
 function drawThoth(){
@@ -611,8 +637,9 @@ function drawThoth(){
   for(const k in thChord){const lk=PATHINFO[pathKey(trigNode[+k.split('-')[0]],trigNode[+k.split('-')[1]])];thChord[k].setAttribute('stroke','var(--line)');thChord[k].setAttribute('stroke-width',lk?1.6:.6);}
   if(f!==null&&(f>>3)!==(f&7)){const ck=Math.min(f>>3,f&7)+'-'+Math.max(f>>3,f&7);if(thChord[ck]&&PATHINFO[pathKey(trigNode[f>>3],trigNode[f&7])]){thChord[ck].setAttribute('stroke','var(--focus)');thChord[ck].setAttribute('stroke-width',3.5);}}
   if(pendingUpper!==null)sel.add(pendingUpper);
-  thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.9);});
+  thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
+
 
 /* ---------- mask readout (picture + number) ---------- */
 const mini=$('mini'), miniBtns=[], bitSpans=[], strip=$('bitsStrip');
@@ -630,14 +657,17 @@ for(let r=0;r<8;r++){
   }
 }
 for(let r=7;r>=0;r--){
-  strip.insertAdjacentHTML('beforeend',`<span class="bl">${T[r][0]} · bits ${r*8+7}–${r*8}</span>`);
+  const row=document.createElement('div');
+  row.className='bit-row';
+  row.insertAdjacentHTML('beforeend',`<span class="bl">${T[r][0]} · bits ${r*8+7}–${r*8}</span>`);
   const w=document.createElement('span');w.className='bw';
   for(let c=7;c>=0;c--){
     const bit=r*8+c,t=document.createElement('span');t.className='bt';t.textContent='0';t.dataset.bit=bit;
     t.addEventListener('mouseenter',()=>show(bit));t.addEventListener('mouseleave',clearHl);t.addEventListener('click',()=>activate(bit));t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-label',aria(bit));t.addEventListener('focus',()=>show(bit));t.addEventListener('blur',clearHl);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){activate(bit);e.preventDefault();}});
     bitSpans[bit]=t;w.appendChild(t);
   }
-  strip.appendChild(w);
+  row.appendChild(w);
+  strip.appendChild(row);
 }
 function paintMask(){
   const f=hlBit!==null?hlBit:selected;
@@ -655,9 +685,10 @@ function paintMask(){
     `This bit is <strong>${isOn(f)?'1 (set)':'0 (clear)'}</strong>.`;
 }
 
+
 /* ---------- 6 Trigram cube ---------- */
-const cube=$('cube'), CPOS=[], CN=35;
-for(let i=0;i<8;i++){const x=i&1,y=(i>>1)&1,z=(i>>2)&1;CPOS[i]=[-120+x*162+y*82, 100-z*164-y*68];}
+const cube=$('cube'), CPOS=[], CN=34;
+for(let i=0;i<8;i++){const x=i&1,y=(i>>1)&1,z=(i>>2)&1;CPOS[i]=[-125+x*170+y*85, 105-z*170-y*72];}
 const cCen=[CPOS.reduce((a,p)=>a+p[0],0)/8,CPOS.reduce((a,p)=>a+p[1],0)/8];
 const cEdges=make('g',{},cube), cubeLit=make('g',{},cube), cArcs=make('g',{},cube), cNodes2=[];
 make('defs',{},cube).innerHTML='<marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
@@ -666,10 +697,10 @@ for(let i=0;i<8;i++)for(let k=0;k<3;k++){const j=i^(1<<k);if(j>i)make('line',{x1
 const LINE_NAME=['bottom','middle','top'];
 for(let i=0;i<8;i++){
   const g=make('g',{class:'node',transform:`translate(${CPOS[i][0]} ${CPOS[i][1]})`,tabindex:0,role:'button','aria-label':`${T[i][0]}, ${T[i][1]}, bits ${i.toString(2).padStart(3,'0')}`},cube);
-  make('circle',{r:CN,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.9,class:'body'},g);
-  const t1=make('text',{y:-6,'text-anchor':'middle','font-size':'14','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][0];
-  const t2=make('text',{y:8.5,'text-anchor':'middle','font-size':'11','fill:'var(--mute)','font-family':'var(--mono)'},g);t2.textContent=i.toString(2).padStart(3,'0');
-  const t3=make('text',{y:21.5,'text-anchor':'middle','font-size':'9.6','fill':'var(--mute)'},g);t3.textContent=T[i][1];
+  make('circle',{r:CN,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.8,class:'body'},g);
+  const t1=make('text',{y:-6,'text-anchor':'middle','font-size':'13','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][0];
+  const t2=make('text',{y:8,'text-anchor':'middle','font-size':'10.5',fill:'var(--mute)','font-family':'var(--mono)'},g);t2.textContent=i.toString(2).padStart(3,'0');
+  const t3=make('text',{y:21,'text-anchor':'middle','font-size':'9',fill:'var(--mute)'},g);t3.textContent=T[i][1];
   make('circle',{r:CN+4,class:'focusring'},g);
   const pick=()=>cubePick(i);
   g.addEventListener('click',pick);
@@ -692,9 +723,9 @@ function cubeArc(u,l){
 function drawCube(){
   litArcs('cube',cubeLit,cubeArc);cArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
-  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)','pointer-events':'none'},cArcs);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
+  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)','pointer-events':'none'},cArcs);sel.add(f>>3);sel.add(f&7);}
   if(pendingUpper!==null)sel.add(pendingUpper);
-  cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.9);});
+  cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
 /* ---------- 7 share link and presets ---------- */
@@ -768,6 +799,7 @@ function loadFromUrl(){
   const v=p.get('v'), t=tabs.find(x=>x.id==='t-'+v);
   if(t)openTab(t);
 }
+
 
 /* ---------- hover and focus on graph nodes, notes, keys ---------- */
 const NOTE0={};['treeNote','thothNote','cubeNote'].forEach(id=>NOTE0[id]=$(id).textContent);
