@@ -147,6 +147,11 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
         <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" aria-describedby="maskNote">
       </div>
       <div class="note" id="maskNote" style="margin-top:4px">Up to 16 hex digits. <span id="count"></span></div>
+      <div class="row" role="radiogroup" aria-label="What a click does">
+        <label class="note"><input type="radio" name="cm" value="flip" checked> Click flips the bit</label>
+        <label class="note"><input type="radio" name="cm" value="select"> Click only selects</label>
+        <button class="b" id="clearSel" type="button">Clear selection</button>
+      </div>
       <div class="row">
         <button class="b" data-p="clear">Clear</button>
         <button class="b" data-p="all">Fill</button>
@@ -201,7 +206,7 @@ const NS='http://www.w3.org/2000/svg';
 const hexByBit=H.slice().sort((a,b)=>a.bit-b.bit);
 const bitByKw=[];hexByBit.forEach(h=>bitByKw[h.kw]=h.bit);
 const FULL=(1n<<64n)-1n;
-let mask=0n, selected=null;
+let mask=0n, selected=null, pendingUpper=null, clickMode='flip';
 const isOn=b=>((mask>>BigInt(b))&1n)===1n;
 const $=id=>document.getElementById(id);
 const rev6=n=>{let r=0;for(let i=0;i<6;i++)if(n>>i&1)r|=1<<(5-i);return r;};
@@ -221,20 +226,39 @@ function labelFor(bit,mode){
     case 'thoth':return T[u][2].slice(0,3)+'/'+T[l][2].slice(0,3);
   } return '';
 }
-function flip(bit){mask^=1n<<BigInt(bit);selected=bit;show(bit);render();}
+/* actions: every input calls one of these; state lives in mask, selected, hlBit, pendingUpper, clickMode */
+function activate(bit){if(clickMode==='flip')mask^=1n<<BigInt(bit);selected=bit;pendingUpper=null;render();}
+function flip(bit){activate(bit);}
+function pickTri(t){
+  if(pendingUpper===null){pendingUpper=t;render();}
+  else{const bit=pendingUpper*8+t;pendingUpper=null;activate(bit);}
+}
+const litCache={};
+function litArcs(key,layer,fn){
+  if(litCache[key]===mask)return; litCache[key]=mask; layer.replaceChildren();
+  for(let b=0;b<64;b++)if(isOn(b)){
+    const d=fn(b>>3,b&7);
+    make('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28,'pointer-events':'none'},layer);
+    const h=make('path',{d,fill:'none',stroke:'transparent','stroke-width':12,'pointer-events':'stroke',style:'cursor:pointer'},layer);
+    h.addEventListener('mouseenter',()=>show(b));h.addEventListener('mouseleave',clearHl);h.addEventListener('click',()=>activate(b));
+  }
+}
 function make(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
 const aria=bit=>{const h=hexByBit[bit];return `Bit ${bit}, hexagram ${h.kw} ${h.name}, upper ${T[bit>>3][0]}, lower ${T[bit&7][0]}`;};
 
 /* ---------- views: highlight hooks ---------- */
 let hlBit=null;
-function show(bit){
-  hlBit=bit; paintHl();
+function show(bit){hlBit=bit;paintHl();}
+function paintDetail(){
+  const bit=hlBit!==null?hlBit:selected, el=$('detail');
+  if(bit===null){el.className='note';el.textContent='Hover or select a hexagram.';return;}
   const u=bit>>3,l=bit&7,h=hexByBit[bit];
   const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
-  $('detail').className='';
-  $('detail').innerHTML=
+  const pf=pathFor(u,l), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
+  el.className='';
+  el.innerHTML=
   `<span class="glyph" aria-hidden="true">${String.fromCodePoint(h.cp)}</span>
-   <p style="margin:0 0 8px"><strong>#${h.kw} ${h.name}</strong></p>
+   <p style="margin:0 0 8px"><strong>#${h.kw} ${h.name}</strong> <span class="note">${tag}</span></p>
    <dl>
     <dt>Bit</dt><dd>${bit} (${bit.toString(2).padStart(6,'0')})</dd>
     <dt>Mask</dt><dd style="font-family:var(--mono)">0x${m}</dd>
@@ -242,17 +266,17 @@ function show(bit){
     <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
-    ${(()=>{const pf=pathFor(u,l);return pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:'';})()}
+    ${pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:''}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>Set</dt><dd>${isOn(bit)?'yes':'no'}</dd>
    </dl>`;
 }
 function paintHl(){
-  const b=hlBit;
+  const b=hlBit!==null?hlBit:selected;
   boardCells.forEach((c,i)=>c.classList.toggle('hl',b!==null&&((i>>3)===(b>>3)||(i&7)===(b&7))));
   kwCells.forEach(c=>c.classList.remove('hl'));
   if(b!==null){const kw=hexByBit[b].kw,pair=Math.floor((kw-1)/2)*2+1;[pair,pair+1].forEach(k=>kwCells[k-1].classList.add('hl'));}
-  drawCircleLinks(); drawTree(); drawThoth(); drawCube(); if(typeof paintMask==='function')paintMask();
+  drawCircleLinks(); drawTree(); drawThoth(); drawCube(); if(typeof paintMask==='function')paintMask(); paintDetail();
 }
 function clearHl(){hlBit=null;paintHl();}
 
@@ -339,7 +363,8 @@ function paintCircle(){
     const on=isOn(bitByK[k]);
     g.setAttribute('aria-pressed',on);
     g.querySelectorAll('.ln').forEach(r=>r.setAttribute('fill',on?'var(--ink)':'var(--dim)'));
-    g.firstChild.setAttribute('fill',on?'var(--panel)':'var(--panel)');
+    g.querySelector('.focusring').style.stroke=bitByK[k]===selected?'var(--focus)':'';
+    g.querySelector('.focusring').style.strokeWidth=bitByK[k]===selected?'2':'';
   });
   ring.setAttribute('stroke','var(--line)');
 }
@@ -352,7 +377,7 @@ const S=[ // name, x, y, trigram index or null
  ['Hod',70,380,3],['Yesod',180,445,2],['Malkuth',180,522,4]];
 const PATHS=[[0,1],[0,2],[0,6],[1,2],[1,6],[1,4],[2,6],[2,5],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
 const trigNode={};S.forEach((s,i)=>{if(s[3]!==null)trigNode[s[3]]=i;});
-const pathLayer=make('g',{},tree), arcLayer=make('g',{},tree), nodeLayer=make('g',{},tree);
+const pathLayer=make('g',{},tree), treeLit=make('g',{},tree), arcLayer=make('g',{},tree), nodeLayer=make('g',{},tree);
 make('defs',{},tree).innerHTML='<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 // Thoth (Crowley / Golden Dawn) path attributions, keyed by sephirah indices in S
 const PATHINFO={'0-1':[11,'Aleph','The Fool'],'0-2':[12,'Beth','The Magus'],'0-6':[13,'Gimel','The Priestess'],'1-2':[14,'Daleth','The Empress'],
@@ -379,7 +404,7 @@ $('showPaths').addEventListener('change',()=>{pathLabels.style.display=$('showPa
 function pathFor(u,l){ // hexagram's upper/lower trigram -> path between those sephiroth
   if(u===l)return null;const k=pathKey(trigNode[u],trigNode[l]);return PATHINFO[k]?{k,info:PATHINFO[k]}:null;
 }
-let treeUpper=null; const tNodes=[];
+const tNodes=[];
 S.forEach((s,i)=>{
   const used=s[3]!==null;
   const g=make('g',{class:'node',transform:`translate(${s[1]} ${s[2]})`},nodeLayer);
@@ -396,10 +421,7 @@ S.forEach((s,i)=>{
   }
   tNodes[i]=g;
 });
-function treePick(t){
-  if(treeUpper===null){treeUpper=t;drawTree();$('treeNote').textContent=`Upper: ${T[t][3]}. Now click the lower sephirah.`;}
-  else{const bit=treeUpper*8+t;treeUpper=null;$('treeNote').textContent='Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.';flip(bit);}
-}
+function treePick(t){pickTri(t);}
 function arcPath(u,l){
   const a=S[trigNode[u]],b=S[trigNode[l]];
   if(u===l){const x=a[1],y=a[2];const sx=x<180?-1:x>180?1:1;return `M${x+sx*20} ${y-18} c${sx*38} -42 ${sx*38} 42 0 36`;}
@@ -408,12 +430,11 @@ function arcPath(u,l){
   return `M${a[1]} ${a[2]} Q${mx-dy/len*off} ${my+dx/len*off} ${b[1]} ${b[2]}`;
 }
 function drawTree(){
-  arcLayer.replaceChildren();
-  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:arcPath(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28},arcLayer);
+  litArcs('tree',treeLit,arcPath);arcLayer.replaceChildren();
   const f=hlBit!==null?hlBit:selected;
   const sel=new Set();
-  if(f!==null){make('path',{d:arcPath(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah)'},arcLayer);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
-  if(treeUpper!==null)sel.add(trigNode[treeUpper]);
+  if(f!==null){make('path',{d:arcPath(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah)','pointer-events':'none'},arcLayer);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
+  if(pendingUpper!==null)sel.add(trigNode[pendingUpper]);
   for(const k in pathLines){pathLines[k].setAttribute('stroke','var(--line)');pathLines[k].setAttribute('stroke-width',1.5);}
   if(f!==null){const pf=pathFor(f>>3,f&7);if(pf){pathLines[pf.k].setAttribute('stroke','var(--focus)');pathLines[pf.k].setAttribute('stroke-width',3.5);}}
   tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
@@ -422,10 +443,10 @@ function drawTree(){
 
 /* ---------- 5 Thoth forces ---------- */
 const thoth=$('thoth'), TR=170, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
-const thLayer=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
+const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=tp(i),b=tp(j);make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':.6,opacity:.6},thLayer);}
-let thUpper=null;
+
 for(let i=0;i<8;i++){
   const [x,y]=tp(i);
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`,tabindex:0,role:'button','aria-label':`${T[i][2]}, trigram ${T[i][0]}`},thoth);
@@ -439,10 +460,7 @@ for(let i=0;i<8;i++){
   thNodes[i]=g;
 }
 const TH_HINT=$('thothNote').textContent;
-function thPick(t){
-  if(thUpper===null){thUpper=t;drawThoth();$('thothNote').textContent=`Upper: ${T[t][2]}. Now click the lower force.`;}
-  else{const bit=thUpper*8+t;thUpper=null;$('thothNote').textContent=TH_HINT;flip(bit);}
-}
+function thPick(t){pickTri(t);}
 function thArc(u,l){
   const a=tp(u),b=tp(l);
   if(u===l){const k=22,ox=a[0]/TR,oy=a[1]/TR;return `M${a[0]+ox*30-oy*14} ${a[1]+oy*30+ox*14} C${a[0]+ox*(30+k*2)-oy*40} ${a[1]+oy*(30+k*2)+ox*40} ${a[0]+ox*(30+k*2)+oy*40} ${a[1]+oy*(30+k*2)-ox*40} ${a[0]+ox*30+oy*14} ${a[1]+oy*30-ox*14}`;}
@@ -452,11 +470,10 @@ function thArc(u,l){
   return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
 }
 function drawThoth(){
-  thArcs.replaceChildren();
-  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:thArc(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28},thArcs);
+  litArcs('thoth',thLit,thArc);thArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
-  if(f!==null){make('path',{d:thArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah2)'},thArcs);sel.add(f>>3);sel.add(f&7);}
-  if(thUpper!==null)sel.add(thUpper);
+  if(f!==null){make('path',{d:thArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah2)','pointer-events':'none'},thArcs);sel.add(f>>3);sel.add(f&7);}
+  if(pendingUpper!==null)sel.add(pendingUpper);
   thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
@@ -481,7 +498,7 @@ for(let r=7;r>=0;r--){
   const w=document.createElement('span');w.className='bw';
   for(let c=7;c>=0;c--){
     const bit=r*8+c,t=document.createElement('span');t.className='bt';t.textContent='0';t.dataset.bit=bit;
-    t.addEventListener('mouseenter',()=>show(bit));t.addEventListener('mouseleave',clearHl);t.addEventListener('click',()=>flip(bit));
+    t.addEventListener('mouseenter',()=>show(bit));t.addEventListener('mouseleave',clearHl);t.addEventListener('click',()=>activate(bit));t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-label',aria(bit));t.addEventListener('focus',()=>show(bit));t.addEventListener('blur',clearHl);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){activate(bit);e.preventDefault();}});
     bitSpans[bit]=t;w.appendChild(t);
   }
   strip.appendChild(w);
@@ -507,10 +524,10 @@ function paintMask(){
 const cube=$('cube'), CPOS=[], CN=34;
 for(let i=0;i<8;i++){const x=i&1,y=(i>>1)&1,z=(i>>2)&1;CPOS[i]=[-125+x*170+y*85, 105-z*170-y*72];}
 const cCen=[CPOS.reduce((a,p)=>a+p[0],0)/8,CPOS.reduce((a,p)=>a+p[1],0)/8];
-const cEdges=make('g',{},cube), cArcs=make('g',{},cube), cNodes2=[];
+const cEdges=make('g',{},cube), cubeLit=make('g',{},cube), cArcs=make('g',{},cube), cNodes2=[];
 make('defs',{},cube).innerHTML='<marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 for(let i=0;i<8;i++)for(let k=0;k<3;k++){const j=i^(1<<k);if(j>i)make('line',{x1:CPOS[i][0],y1:CPOS[i][1],x2:CPOS[j][0],y2:CPOS[j][1],stroke:'var(--line)','stroke-width':2.2,'stroke-dasharray':(i>>1&1)&&(j>>1&1)?'6 4':'none'},cEdges);}
-let cubeUpper=null;
+
 const LINE_NAME=['bottom','middle','top'];
 for(let i=0;i<8;i++){
   const g=make('g',{class:'node',transform:`translate(${CPOS[i][0]} ${CPOS[i][1]})`,tabindex:0,role:'button','aria-label':`${T[i][0]}, ${T[i][1]}, bits ${i.toString(2).padStart(3,'0')}`},cube);
@@ -525,10 +542,7 @@ for(let i=0;i<8;i++){
   cNodes2[i]=g;
 }
 const CUBE_HINT=$('cubeNote').textContent;
-function cubePick(t){
-  if(cubeUpper===null){cubeUpper=t;drawCube();$('cubeNote').textContent=`Upper: ${T[t][0]}. Now click the lower trigram.`;}
-  else{const bit=cubeUpper*8+t;cubeUpper=null;$('cubeNote').textContent=CUBE_HINT;flip(bit);}
-}
+function cubePick(t){pickTri(t);}
 function cubeArc(u,l){
   const a=CPOS[u],b=CPOS[l];
   if(u===l){
@@ -541,11 +555,10 @@ function cubeArc(u,l){
   return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
 }
 function drawCube(){
-  cArcs.replaceChildren();
-  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:cubeArc(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.3},cArcs);
+  litArcs('cube',cubeLit,cubeArc);cArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
-  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)'},cArcs);sel.add(f>>3);sel.add(f&7);}
-  if(cubeUpper!==null)sel.add(cubeUpper);
+  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)','pointer-events':'none'},cArcs);sel.add(f>>3);sel.add(f&7);}
+  if(pendingUpper!==null)sel.add(pendingUpper);
   cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
@@ -603,7 +616,7 @@ fillPresets();
 
 function currentView(){return tabs.find(t=>t.getAttribute('aria-selected')==='true').id.slice(2);}
 function updateUrl(){
-  const hx=mask.toString(16).padStart(16,'0'), h=`#m=${hx}&v=${currentView()}`;
+  const hx=mask.toString(16).padStart(16,'0'), h=`#m=${hx}&v=${currentView()}${selected!==null?'&s='+selected:''}`;
   try{history.replaceState(null,'',h);}catch(e){}
   $('linkOut').value=location.href.split('#')[0]+h;
 }
@@ -616,9 +629,27 @@ function loadFromUrl(){
   const p=new URLSearchParams(location.hash.slice(1));
   const m=(p.get('m')||'').trim();
   if(/^[0-9a-f]{1,16}$/i.test(m))mask=BigInt('0x'+m);
+  const sv=parseInt(p.get('s'),10); selected=(sv>=0&&sv<=63)?sv:null;
   const v=p.get('v'), t=tabs.find(x=>x.id==='t-'+v);
   if(t)openTab(t);
 }
+
+
+/* ---------- hover and focus on graph nodes, notes, keys ---------- */
+const NOTE0={};['treeNote','thothNote','cubeNote'].forEach(id=>NOTE0[id]=$(id).textContent);
+function paintNotes(){
+  ['treeNote','thothNote','cubeNote'].forEach(id=>{$(id).textContent=pendingUpper===null?NOTE0[id]:`Upper: ${T[pendingUpper][0]}. Now click the lower trigram, or press Escape to cancel.`;});
+}
+function nodeHover(g,t){
+  ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>{if(pendingUpper!==null)show(pendingUpper*8+t);}));
+  ['mouseleave','blur'].forEach(e=>g.addEventListener(e,clearHl));
+}
+S.forEach((q,i)=>{if(q[3]!==null)nodeHover(tNodes[i],q[3]);});
+thNodes.forEach((g,t)=>nodeHover(g,t));
+cNodes2.forEach((g,t)=>nodeHover(g,t));
+document.querySelectorAll('input[name=cm]').forEach(r=>r.addEventListener('change',()=>{clickMode=r.value;}));
+$('clearSel').addEventListener('click',()=>{selected=null;pendingUpper=null;render();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pendingUpper!==null){pendingUpper=null;render();}});
 
 /* ---------- mask UI ---------- */
 function render(){
@@ -626,7 +657,7 @@ function render(){
   const paint=(c,i)=>{const on=isOn(i);c.setAttribute('aria-pressed',on);c.querySelector('.lbl').textContent=labelFor(i,mode);c.classList.toggle('sel',selected===i);};
   boardCells.forEach((c,i)=>{if(isOn(i))n++;paint(c,i);});
   kwCells.forEach(c=>paint(c,+c.dataset.bit));
-  paintCircle(); drawCircleLinks(); drawTree(); drawThoth(); drawCube(); updateUrl();
+  paintCircle(); drawCircleLinks(); drawTree(); drawThoth(); drawCube(); paintNotes(); paintDetail(); paintHl(); updateUrl();
   const hx=mask.toString(16).padStart(16,'0');
   $('maskOut').textContent='0x'+hx;
   paintMask();
