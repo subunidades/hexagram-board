@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>64-Bit Hexagram Board</title>
+<title>64-Bit Hexagram Geometry</title>
 <style>
 :root{
   --paper:#e8ebe6; --panel:#f5f6f2; --ink:#1c2530; --mute:#5d6a74; --line:#c5cbc4;
-  --on:#1c2530; --onfg:#f5f6f2; --focus:#b4412f;
+  --on:#1c2530; --onfg:#f5f6f2; --focus:#b4412f; --dim:#a9b1ab;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   --sans:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--paper:#12181f;--panel:#1b232c;--ink:#e6e9e4;--mute:#93a0a9;--line:#2f3a45;--on:#e6e9e4;--onfg:#12181f;--focus:#ef8b73}
+  :root{--paper:#12181f;--panel:#1b232c;--ink:#e6e9e4;--mute:#93a0a9;--line:#2f3a45;--on:#e6e9e4;--onfg:#12181f;--focus:#ef8b73;--dim:#4a5762}
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);padding:20px}
 h1{font-size:1.25rem;margin:0 0 4px;font-weight:600}
-.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.sub{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.tabs{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);max-width:1100px}
+.tab{font:inherit;font-size:.9rem;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 14px;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.tab:hover{color:var(--ink)}
+.tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .wrap{display:grid;grid-template-columns:minmax(0,640px) minmax(260px,1fr);gap:24px;max-width:1100px}
 @media(max-width:860px){.wrap{grid-template-columns:1fr}}
-.boardwrap{background:var(--panel);border:1px solid var(--line);padding:12px}
+.view{background:var(--panel);border:1px solid var(--line);padding:12px}
+.view[hidden]{display:none}
+.vnote{font-size:.8rem;color:var(--mute);margin:0 0 10px}
 .board{display:grid;grid-template-columns:44px repeat(8,1fr);gap:3px}
+.board.kw{grid-template-columns:repeat(8,1fr)}
 .axis{font-size:.7rem;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:2px}
 .axis b{display:block;color:var(--ink);font-weight:600}
 .corner{font-size:.65rem;color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px}
@@ -33,19 +41,26 @@ h1{font-size:1.25rem;margin:0 0 4px;font-weight:600}
 .cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:2}
 .cell[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on)}
 .cell.hl{box-shadow:inset 0 0 0 2px var(--focus)}
+.cell.sel{outline:2px solid var(--focus);outline-offset:1px}
 .cell.diag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:var(--focus)}
+.board.kw .cell:nth-child(2n){margin-right:6px}
 .hexa{display:flex;flex-direction:column;gap:2.5px;width:58%;max-width:38px}
 .ln{display:flex;justify-content:space-between;height:3px}
 .ln i{display:block;height:100%;background:currentColor}
 .ln.y i{width:100%}.ln.n i{width:44%}
 .lbl{font-size:.62rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;max-height:78vh}
+.node{cursor:pointer;outline:none}
+.node:focus-visible{outline:none}
+.node:focus-visible .focusring{stroke:var(--focus);stroke-width:2.5}
+.focusring{fill:none;stroke:none}
 .panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:14px}
 .panel h2{font-size:.95rem;margin:0 0 8px;font-weight:600}
 .mask{font-family:var(--mono);font-size:.95rem;word-break:break-all}
 .mask-in{width:100%;font:inherit;font-family:var(--mono);padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 .mask-in:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .mask-in.bad{border-color:var(--focus)}
-.bin{font-family:var(--mono);font-size:.72rem;color:var(--mute);margin-top:6px;line-height:1.35;word-break:break-all}
+.bin{font-family:var(--mono);font-size:.72rem;color:var(--mute);margin-top:6px;line-height:1.35}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 button.b,select{font:inherit;font-size:.82rem;padding:5px 9px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button.b:hover{background:var(--ink);color:var(--paper)}
@@ -59,10 +74,44 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<h1>64-bit hexagram board</h1>
-<p class="sub">Each hexagram is one bit of a 64-bit word. Rows are the upper trigram, columns the lower trigram, so bit = upper × 8 + lower. Click a cell to flip its bit.</p>
+<h1>64-bit hexagram geometry</h1>
+<p class="sub">One 64-bit word, five layouts. Bit = upper trigram × 8 + lower trigram. Click anything to flip its bit; every view and the mask stay in sync.</p>
+
+<div class="tabs" role="tablist" aria-label="Geometry views">
+  <button class="tab" role="tab" id="t-board" aria-controls="v-board" aria-selected="true">Bit board</button>
+  <button class="tab" role="tab" id="t-kw" aria-controls="v-kw" aria-selected="false" tabindex="-1">King Wen sequence</button>
+  <button class="tab" role="tab" id="t-circle" aria-controls="v-circle" aria-selected="false" tabindex="-1">Fu Xi circle</button>
+  <button class="tab" role="tab" id="t-tree" aria-controls="v-tree" aria-selected="false" tabindex="-1">Tree of Life</button>
+  <button class="tab" role="tab" id="t-thoth" aria-controls="v-thoth" aria-selected="false" tabindex="-1">Thoth forces</button>
+</div>
+
 <div class="wrap">
-  <div class="boardwrap"><div class="board" id="board" role="group" aria-label="Hexagram bit board"></div></div>
+  <div>
+    <section class="view" id="v-board" role="tabpanel" aria-labelledby="t-board">
+      <p class="vnote">Rows are the upper trigram, columns the lower. Bit 0 is top-left. The marked diagonal holds the eight doubled trigrams.</p>
+      <div class="board" id="board" role="group" aria-label="Hexagram bit board"></div>
+    </section>
+
+    <section class="view" id="v-kw" role="tabpanel" aria-labelledby="t-kw" hidden>
+      <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right. The gap after each cell separates the 32 pairs; every pair is either an upside-down turn or the line-by-line opposite of its partner.</p>
+      <div class="board kw" id="kwgrid" role="group" aria-label="King Wen sequence"></div>
+    </section>
+
+    <section class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
+      <p class="vnote">Binary (Fu Xi) order from Qian at the top, running counterclockwise. Opposite points on the circle are complements, so selecting one marks its mirror with a line.</p>
+      <svg id="circle" viewBox="-250 -250 500 500" role="group" aria-label="Fu Xi circle"></svg>
+    </section>
+
+    <section class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
+      <p class="vnote" id="treeNote">Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
+      <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
+    </section>
+    <section class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
+      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
+      <svg id="thoth" viewBox="-250 -250 500 500" role="group" aria-label="Thoth forces"></svg>
+    </section>
+  </div>
+
   <aside>
     <div class="panel">
       <h2>Mask</h2>
@@ -80,7 +129,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
         <button class="b" data-p="mirror">Transpose</button>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" id="labelPanel">
       <h2>Cell labels</h2>
       <select id="labelMode" aria-label="Cell labels">
         <option value="bit">Bit index</option>
@@ -93,48 +142,28 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
     </div>
     <div class="panel" aria-live="polite">
       <h2>Hexagram</h2>
-      <div id="detail" class="note">Hover or focus a cell.</div>
+      <div id="detail" class="note">Hover or focus a hexagram.</div>
     </div>
   </aside>
 </div>
+
 <script>
 const DATA={"hex": [{"bit": 0, "kw": 2, "name": "Kun", "cp": 19905}, {"bit": 1, "kw": 24, "name": "Fu", "cp": 19927}, {"bit": 2, "kw": 7, "name": "Shi", "cp": 19910}, {"bit": 3, "kw": 19, "name": "Lin", "cp": 19922}, {"bit": 4, "kw": 15, "name": "Qian", "cp": 19918}, {"bit": 5, "kw": 36, "name": "Ming Yi", "cp": 19939}, {"bit": 6, "kw": 46, "name": "Sheng", "cp": 19949}, {"bit": 7, "kw": 11, "name": "Tai", "cp": 19914}, {"bit": 8, "kw": 16, "name": "Yu", "cp": 19919}, {"bit": 9, "kw": 51, "name": "Zhen", "cp": 19954}, {"bit": 10, "kw": 40, "name": "Xie", "cp": 19943}, {"bit": 11, "kw": 54, "name": "Gui Mei", "cp": 19957}, {"bit": 12, "kw": 62, "name": "Xiao Guo", "cp": 19965}, {"bit": 13, "kw": 55, "name": "Feng", "cp": 19958}, {"bit": 14, "kw": 32, "name": "Heng", "cp": 19935}, {"bit": 15, "kw": 34, "name": "Da Zhuang", "cp": 19937}, {"bit": 16, "kw": 8, "name": "Bi", "cp": 19911}, {"bit": 17, "kw": 3, "name": "Zhun", "cp": 19906}, {"bit": 18, "kw": 29, "name": "Kan", "cp": 19932}, {"bit": 19, "kw": 60, "name": "Jie", "cp": 19963}, {"bit": 20, "kw": 39, "name": "Jian", "cp": 19942}, {"bit": 21, "kw": 63, "name": "Ji Ji", "cp": 19966}, {"bit": 22, "kw": 48, "name": "Jing", "cp": 19951}, {"bit": 23, "kw": 5, "name": "Xu", "cp": 19908}, {"bit": 24, "kw": 45, "name": "Cui", "cp": 19948}, {"bit": 25, "kw": 17, "name": "Sui", "cp": 19920}, {"bit": 26, "kw": 47, "name": "Kun", "cp": 19950}, {"bit": 27, "kw": 58, "name": "Dui", "cp": 19961}, {"bit": 28, "kw": 31, "name": "Xian", "cp": 19934}, {"bit": 29, "kw": 49, "name": "Ge", "cp": 19952}, {"bit": 30, "kw": 28, "name": "Da Guo", "cp": 19931}, {"bit": 31, "kw": 43, "name": "Guai", "cp": 19946}, {"bit": 32, "kw": 23, "name": "Bo", "cp": 19926}, {"bit": 33, "kw": 27, "name": "Yi", "cp": 19930}, {"bit": 34, "kw": 4, "name": "Meng", "cp": 19907}, {"bit": 35, "kw": 41, "name": "Sun", "cp": 19944}, {"bit": 36, "kw": 52, "name": "Gen", "cp": 19955}, {"bit": 37, "kw": 22, "name": "Bi", "cp": 19925}, {"bit": 38, "kw": 18, "name": "Gu", "cp": 19921}, {"bit": 39, "kw": 26, "name": "Da Chu", "cp": 19929}, {"bit": 40, "kw": 35, "name": "Jin", "cp": 19938}, {"bit": 41, "kw": 21, "name": "Shi He", "cp": 19924}, {"bit": 42, "kw": 64, "name": "Wei Ji", "cp": 19967}, {"bit": 43, "kw": 38, "name": "Kui", "cp": 19941}, {"bit": 44, "kw": 56, "name": "Lu", "cp": 19959}, {"bit": 45, "kw": 30, "name": "Li", "cp": 19933}, {"bit": 46, "kw": 50, "name": "Ding", "cp": 19953}, {"bit": 47, "kw": 14, "name": "Da You", "cp": 19917}, {"bit": 48, "kw": 20, "name": "Guan", "cp": 19923}, {"bit": 49, "kw": 42, "name": "Yi", "cp": 19945}, {"bit": 50, "kw": 59, "name": "Huan", "cp": 19962}, {"bit": 51, "kw": 61, "name": "Zhong Fu", "cp": 19964}, {"bit": 52, "kw": 53, "name": "Jian", "cp": 19956}, {"bit": 53, "kw": 37, "name": "Jia Ren", "cp": 19940}, {"bit": 54, "kw": 57, "name": "Xun", "cp": 19960}, {"bit": 55, "kw": 9, "name": "Xiao Chu", "cp": 19912}, {"bit": 56, "kw": 12, "name": "Pi", "cp": 19915}, {"bit": 57, "kw": 25, "name": "Wu Wang", "cp": 19928}, {"bit": 58, "kw": 6, "name": "Song", "cp": 19909}, {"bit": 59, "kw": 10, "name": "Lu", "cp": 19913}, {"bit": 60, "kw": 33, "name": "Dun", "cp": 19936}, {"bit": 61, "kw": 13, "name": "Tong Ren", "cp": 19916}, {"bit": 62, "kw": 44, "name": "Gou", "cp": 19947}, {"bit": 63, "kw": 1, "name": "Qian", "cp": 19904}], "tri": [["Kun", "Earth", "Yoni", "Binah", "Understanding"], ["Zhen", "Thunder", "Fire", "Geburah", "Severity"], ["K’an", "Water", "Luna", "Yesod", "Foundation"], ["Tui", "Lake", "Water", "Hod", "Splendor"], ["Gen", "Mountain", "Earth", "Malkuth", "Kingdom"], ["Li", "Fire", "Sol", "Tiphareth", "Beauty"], ["Xun", "Wind", "Air", "Chesed", "Mercy"], ["Qian", "Heaven", "Lingam", "Chokmah", "Wisdom"]]};
 const T=DATA.tri, H=DATA.hex;
-let mask=0n;
-const board=document.getElementById('board');
-const cells=[];
+const NS='http://www.w3.org/2000/svg';
 const hexByBit=H.slice().sort((a,b)=>a.bit-b.bit);
+const bitByKw=[];hexByBit.forEach(h=>bitByKw[h.kw]=h.bit);
+const FULL=(1n<<64n)-1n;
+let mask=0n, selected=null;
+const isOn=b=>((mask>>BigInt(b))&1n)===1n;
+const $=id=>document.getElementById(id);
+const rev6=n=>{let r=0;for(let i=0;i<6;i++)if(n>>i&1)r|=1<<(5-i);return r;};
+const fuxiK=bit=>63-rev6(bit);           // Qian = 0, Kun = 63
+const bitByK=[];for(let b=0;b<64;b++)bitByK[fuxiK(b)]=b;
 
-function lines(n){ // bit0 = bottom line, 1 = yang
-  let s='';
-  for(let i=5;i>=0;i--){const y=(n>>i)&1;s+=`<div class="ln ${y?'y':'n'}"><i></i>${y?'':'<i></i>'}</div>`;}
-  return s;
-}
+/* ---------- shared bits ---------- */
+function lines(n){let s='';for(let i=5;i>=0;i--){const y=(n>>i)&1;s+=`<div class="ln ${y?'y':'n'}"><i></i>${y?'':'<i></i>'}</div>`;}return s;}
 function trigLabel(i){return `<b>${T[i][0]}</b>${i.toString(2).padStart(3,'0')}`}
-
-// header row
-board.insertAdjacentHTML('beforeend','<div class="corner" aria-hidden="true">upper ↓ lower →</div>');
-for(let c=0;c<8;c++) board.insertAdjacentHTML('beforeend',`<div class="axis" data-col="${c}">${trigLabel(c)}</div>`);
-for(let r=0;r<8;r++){
-  board.insertAdjacentHTML('beforeend',`<div class="axis" data-row="${r}">${trigLabel(r)}</div>`);
-  for(let c=0;c<8;c++){
-    const bit=r*8+c, h=hexByBit[bit];
-    const b=document.createElement('button');
-    b.className='cell'+(r===c?' diag':'');
-    b.type='button'; b.dataset.bit=bit;
-    b.setAttribute('aria-pressed','false');
-    b.setAttribute('aria-label',`Bit ${bit}, hexagram ${h.kw} ${h.name}, upper ${T[r][0]}, lower ${T[c][0]}`);
-    b.innerHTML=`<div class="hexa">${lines(bit)}</div><span class="lbl"></span>`;
-    b.addEventListener('click',()=>{mask^=1n<<BigInt(bit);render();});
-    ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
-    b.addEventListener('mouseleave',()=>clearHl());
-    b.addEventListener('keydown',e=>{
-      const k={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[e.key];
-      if(k){const n=bit+k;if(n>=0&&n<64&&!((e.key=='ArrowRight'&&c==7)||(e.key=='ArrowLeft'&&c==0))){cells[n].focus();e.preventDefault();}}
-    });
-    cells.push(b); board.appendChild(b);
-  }
-}
 function labelFor(bit,mode){
   const h=hexByBit[bit],u=bit>>3,l=bit&7;
   switch(mode){
@@ -145,64 +174,260 @@ function labelFor(bit,mode){
     case 'thoth':return T[u][2].slice(0,3)+'/'+T[l][2].slice(0,3);
   } return '';
 }
-function clearHl(){cells.forEach(c=>c.classList.remove('hl'));}
+function flip(bit){mask^=1n<<BigInt(bit);selected=bit;show(bit);render();}
+function make(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const aria=bit=>{const h=hexByBit[bit];return `Bit ${bit}, hexagram ${h.kw} ${h.name}, upper ${T[bit>>3][0]}, lower ${T[bit&7][0]}`;};
+
+/* ---------- views: highlight hooks ---------- */
+let hlBit=null;
 function show(bit){
-  clearHl();
+  hlBit=bit; paintHl();
   const u=bit>>3,l=bit&7,h=hexByBit[bit];
-  cells.forEach((c,i)=>{if((i>>3)===u||(i&7)===l)c.classList.add('hl');});
   const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
-  document.getElementById('detail').className='';
-  document.getElementById('detail').innerHTML=
+  $('detail').className='';
+  $('detail').innerHTML=
   `<span class="glyph" aria-hidden="true">${String.fromCodePoint(h.cp)}</span>
    <p style="margin:0 0 8px"><strong>#${h.kw} ${h.name}</strong></p>
    <dl>
     <dt>Bit</dt><dd>${bit} (${bit.toString(2).padStart(6,'0')})</dd>
     <dt>Mask</dt><dd style="font-family:var(--mono)">0x${m}</dd>
     <dt>Unicode</dt><dd>U+${h.cp.toString(16).toUpperCase()}</dd>
+    <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
-    <dt>Set</dt><dd>${(mask>>BigInt(bit))&1n?'yes':'no'}</dd>
+    <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
+    <dt>Set</dt><dd>${isOn(bit)?'yes':'no'}</dd>
    </dl>`;
 }
-function render(){
-  const mode=document.getElementById('labelMode').value;
-  let n=0;
-  cells.forEach((c,i)=>{
-    const on=((mask>>BigInt(i))&1n)===1n; if(on)n++;
-    c.setAttribute('aria-pressed',on);
-    c.querySelector('.lbl').textContent=labelFor(i,mode);
-  });
-  const hx=mask.toString(16).padStart(16,'0');
-  document.getElementById('maskOut').textContent='0x'+hx;
-  const bin=mask.toString(2).padStart(64,'0');
-  // show rows of 8, top row = upper Qian... bit 63 first (conventional MSB-first)
-  document.getElementById('binOut').innerHTML=bin.match(/.{8}/g).join('<br>');
-  document.getElementById('count').textContent=n+' of 64 set.';
-  const inp=document.getElementById('maskIn'); if(document.activeElement!==inp)inp.value=hx;
+function paintHl(){
+  const b=hlBit;
+  boardCells.forEach((c,i)=>c.classList.toggle('hl',b!==null&&((i>>3)===(b>>3)||(i&7)===(b&7))));
+  kwCells.forEach(c=>c.classList.remove('hl'));
+  if(b!==null){const kw=hexByBit[b].kw,pair=Math.floor((kw-1)/2)*2+1;[pair,pair+1].forEach(k=>kwCells[k-1].classList.add('hl'));}
+  drawCircleLinks(); drawTree(); drawThoth();
 }
-const FULL=(1n<<64n)-1n;
+function clearHl(){hlBit=null;paintHl();}
+
+/* ---------- 1 board ---------- */
+const board=$('board'), boardCells=[];
+board.insertAdjacentHTML('beforeend','<div class="corner" aria-hidden="true">upper ↓ lower →</div>');
+for(let c=0;c<8;c++) board.insertAdjacentHTML('beforeend',`<div class="axis">${trigLabel(c)}</div>`);
+for(let r=0;r<8;r++){
+  board.insertAdjacentHTML('beforeend',`<div class="axis">${trigLabel(r)}</div>`);
+  for(let c=0;c<8;c++){
+    const bit=r*8+c;
+    const b=makeCell(bit,r===c);
+    b.addEventListener('keydown',e=>{
+      const k={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[e.key];
+      if(k){const n=bit+k;if(n>=0&&n<64&&!((e.key=='ArrowRight'&&c==7)||(e.key=='ArrowLeft'&&c==0))){boardCells[n].focus();e.preventDefault();}}
+    });
+    boardCells.push(b);board.appendChild(b);
+  }
+}
+function makeCell(bit,diag){
+  const b=document.createElement('button');
+  b.className='cell'+(diag?' diag':'');b.type='button';b.dataset.bit=bit;
+  b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',aria(bit));
+  b.innerHTML=`<div class="hexa">${lines(bit)}</div><span class="lbl"></span>`;
+  b.addEventListener('click',()=>flip(bit));
+  ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
+  b.addEventListener('mouseleave',clearHl);
+  return b;
+}
+
+/* ---------- 2 King Wen ---------- */
+const kwgrid=$('kwgrid'), kwCells=[];
+for(let k=1;k<=64;k++){
+  const bit=bitByKw[k], b=makeCell(bit,false);
+  b.dataset.kw=k; kwCells.push(b); kwgrid.appendChild(b);
+}
+kwCells.forEach(b=>{
+  b.addEventListener('keydown',e=>{
+    const i=kwCells.indexOf(b),k={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[e.key];
+    if(k){const n=i+k;if(n>=0&&n<64&&!((e.key=='ArrowRight'&&i%8==7)||(e.key=='ArrowLeft'&&i%8==0))){kwCells[n].focus();e.preventDefault();}}
+  });
+});
+
+/* ---------- 3 Fu Xi circle ---------- */
+const circle=$('circle'), cNodes=[];
+const R=205, link=make('line',{stroke:'var(--focus)','stroke-width':1.2,'stroke-dasharray':'4 3',opacity:0},circle);
+const ring=make('circle',{cx:0,cy:0,r:R,fill:'none',stroke:'var(--line)','stroke-width':1},circle);
+const cText=make('text',{x:0,y:8,'text-anchor':'middle','font-size':'60',fill:'var(--ink)','font-family':'"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif'},circle);
+const cText2=make('text',{x:0,y:44,'text-anchor':'middle','font-size':'14',fill:'var(--mute)'},circle);
+for(let k=0;k<64;k++){
+  const bit=bitByK[k], ang=(-90-k*360/64)*Math.PI/180;
+  const x=R*Math.cos(ang), y=R*Math.sin(ang), deg=ang*180/Math.PI+90;
+  const g=make('g',{class:'node',transform:`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)})`,tabindex:0,role:'button','aria-label':aria(bit),'aria-pressed':'false'},circle);
+  make('rect',{x:-8,y:-9,width:16,height:18,fill:'var(--panel)',stroke:'none'},g);
+  // outermost line = top line (bit5), innermost = bottom (bit0); local y negative = outward
+  for(let i=0;i<6;i++){
+    const yang=bit>>i&1, yy=6-i*2.1;
+    if(yang)make('rect',{x:-6.5,y:yy-0.7,width:13,height:1.5,class:'ln'},g);
+    else{make('rect',{x:-6.5,y:yy-0.7,width:5.2,height:1.5,class:'ln'},g);make('rect',{x:1.3,y:yy-0.7,width:5.2,height:1.5,class:'ln'},g);}
+  }
+  make('rect',{x:-9,y:-10,width:18,height:20,class:'focusring'},g);
+  g.addEventListener('click',()=>flip(bit));
+  g.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){flip(bit);e.preventDefault();}
+    const d={ArrowRight:-1,ArrowUp:-1,ArrowLeft:1,ArrowDown:1}[e.key];
+    if(d){cNodes[(k+d+64)%64].focus();e.preventDefault();}
+  });
+  ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>show(bit)));
+  g.addEventListener('mouseleave',clearHl);
+  cNodes[k]=g;
+}
+function drawCircleLinks(){
+  const b=hlBit!==null?hlBit:selected;
+  if(b===null){link.setAttribute('opacity',0);cText.textContent='';cText2.textContent='';return;}
+  const k=fuxiK(b), k2=63-k;
+  const pos=kk=>{const a=(-90-kk*360/64)*Math.PI/180;return [(R-18)*Math.cos(a),(R-18)*Math.sin(a)];};
+  const [x1,y1]=pos(k),[x2,y2]=pos(k2);
+  link.setAttribute('x1',x1);link.setAttribute('y1',y1);link.setAttribute('x2',x2);link.setAttribute('y2',y2);link.setAttribute('opacity',1);
+  cText.textContent=String.fromCodePoint(hexByBit[b].cp);
+  cText2.textContent=`#${hexByBit[b].kw} ${hexByBit[b].name}`;
+}
+function paintCircle(){
+  cNodes.forEach((g,k)=>{
+    const on=isOn(bitByK[k]);
+    g.setAttribute('aria-pressed',on);
+    g.querySelectorAll('.ln').forEach(r=>r.setAttribute('fill',on?'var(--ink)':'var(--dim)'));
+    g.firstChild.setAttribute('fill',on?'var(--panel)':'var(--panel)');
+  });
+  ring.setAttribute('stroke','var(--line)');
+}
+
+/* ---------- 4 Tree of Life ---------- */
+const tree=$('tree');
+const S=[ // name, x, y, trigram index or null
+ ['Kether',180,40,null],['Chokmah',290,110,7],['Binah',70,110,0],['Daath',180,160,null],
+ ['Chesed',290,230,6],['Geburah',70,230,1],['Tiphareth',180,295,5],['Netzach',290,380,null],
+ ['Hod',70,380,3],['Yesod',180,445,2],['Malkuth',180,522,4]];
+const PATHS=[[0,1],[0,2],[0,6],[1,2],[1,6],[1,4],[2,6],[2,5],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
+const trigNode={};S.forEach((s,i)=>{if(s[3]!==null)trigNode[s[3]]=i;});
+const pathLayer=make('g',{},tree), arcLayer=make('g',{},tree), nodeLayer=make('g',{},tree);
+make('defs',{},tree).innerHTML='<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
+PATHS.forEach(([a,b])=>make('line',{x1:S[a][1],y1:S[a][2],x2:S[b][1],y2:S[b][2],stroke:'var(--line)','stroke-width':1.5},pathLayer));
+let treeUpper=null; const tNodes=[];
+S.forEach((s,i)=>{
+  const used=s[3]!==null;
+  const g=make('g',{class:'node',transform:`translate(${s[1]} ${s[2]})`},nodeLayer);
+  if(used){g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',`${s[0]}, trigram ${T[s[3]][0]}`);}
+  else g.style.cursor='default';
+  make('circle',{r:27,fill:'var(--panel)',stroke:used?'var(--ink)':'var(--dim)','stroke-width':used?1.8:1.2,'stroke-dasharray':s[0]==='Daath'?'3 3':'none',class:'body'},g);
+  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'9.5',fill:used?'var(--ink)':'var(--dim)','font-weight':used?600:400},g);t1.textContent=s[0];
+  if(used){const t2=make('text',{y:11,'text-anchor':'middle','font-size':'8.5',fill:'var(--mute)'},g);t2.textContent=T[s[3]][0]+' '+s[3].toString(2).padStart(3,'0');}
+  make('circle',{r:31,class:'focusring'},g);
+  if(used){
+    g.addEventListener('click',()=>treePick(s[3]));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){treePick(s[3]);e.preventDefault();}});
+    g.addEventListener('mouseenter',()=>{});
+  }
+  tNodes[i]=g;
+});
+function treePick(t){
+  if(treeUpper===null){treeUpper=t;drawTree();$('treeNote').textContent=`Upper: ${T[t][3]}. Now click the lower sephirah.`;}
+  else{const bit=treeUpper*8+t;treeUpper=null;$('treeNote').textContent='Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.';flip(bit);}
+}
+function arcPath(u,l){
+  const a=S[trigNode[u]],b=S[trigNode[l]];
+  if(u===l){const x=a[1],y=a[2];const sx=x<180?-1:x>180?1:1;return `M${x+sx*20} ${y-18} c${sx*38} -42 ${sx*38} 42 0 36`;}
+  const mx=(a[1]+b[1])/2,my=(a[2]+b[2])/2,dx=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dy)||1;
+  const off=Math.min(60,len*.28)*(u<l?1:-1);
+  return `M${a[1]} ${a[2]} Q${mx-dy/len*off} ${my+dx/len*off} ${b[1]} ${b[2]}`;
+}
+function drawTree(){
+  arcLayer.replaceChildren();
+  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:arcPath(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28},arcLayer);
+  const f=hlBit!==null?hlBit:selected;
+  const sel=new Set();
+  if(f!==null){make('path',{d:arcPath(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah)'},arcLayer);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
+  if(treeUpper!==null)sel.add(trigNode[treeUpper]);
+  tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
+}
+
+
+/* ---------- 5 Thoth forces ---------- */
+const thoth=$('thoth'), TR=170, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
+const thLayer=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
+make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
+for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=tp(i),b=tp(j);make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':.6,opacity:.6},thLayer);}
+let thUpper=null;
+for(let i=0;i<8;i++){
+  const [x,y]=tp(i);
+  const g=make('g',{class:'node',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`,tabindex:0,role:'button','aria-label':`${T[i][2]}, trigram ${T[i][0]}`},thoth);
+  make('circle',{r:34,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.8,class:'body'},g);
+  const t1=make('text',{y:-3,'text-anchor':'middle','font-size':'13','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][2];
+  const t2=make('text',{y:11,'text-anchor':'middle','font-size':'9.5',fill:'var(--mute)'},g);t2.textContent=T[i][0]+' '+i.toString(2).padStart(3,'0');
+  make('circle',{r:38,class:'focusring'},g);
+  const pick=()=>thPick(i);
+  g.addEventListener('click',pick);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick();e.preventDefault();}});
+  thNodes[i]=g;
+}
+const TH_HINT=$('thothNote').textContent;
+function thPick(t){
+  if(thUpper===null){thUpper=t;drawThoth();$('thothNote').textContent=`Upper: ${T[t][2]}. Now click the lower force.`;}
+  else{const bit=thUpper*8+t;thUpper=null;$('thothNote').textContent=TH_HINT;flip(bit);}
+}
+function thArc(u,l){
+  const a=tp(u),b=tp(l);
+  if(u===l){const k=22,ox=a[0]/TR,oy=a[1]/TR;return `M${a[0]+ox*30-oy*14} ${a[1]+oy*30+ox*14} C${a[0]+ox*(30+k*2)-oy*40} ${a[1]+oy*(30+k*2)+ox*40} ${a[0]+ox*(30+k*2)+oy*40} ${a[1]+oy*(30+k*2)-ox*40} ${a[0]+ox*30+oy*14} ${a[1]+oy*30-ox*14}`;}
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),off=(u<l?1:-1)*len*.12;
+  // trim endpoints to node edge
+  const ux=dx/len,uy=dy/len,sx=a[0]+ux*34,sy=a[1]+uy*34,ex=b[0]-ux*38,ey=b[1]-uy*38;
+  return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
+}
+function drawThoth(){
+  thArcs.replaceChildren();
+  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:thArc(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28},thArcs);
+  const f=hlBit!==null?hlBit:selected, sel=new Set();
+  if(f!==null){make('path',{d:thArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah2)'},thArcs);sel.add(f>>3);sel.add(f&7);}
+  if(thUpper!==null)sel.add(thUpper);
+  thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
+}
+
+/* ---------- mask UI ---------- */
+function render(){
+  const mode=$('labelMode').value; let n=0;
+  const paint=(c,i)=>{const on=isOn(i);c.setAttribute('aria-pressed',on);c.querySelector('.lbl').textContent=labelFor(i,mode);c.classList.toggle('sel',selected===i);};
+  boardCells.forEach((c,i)=>{if(isOn(i))n++;paint(c,i);});
+  kwCells.forEach(c=>paint(c,+c.dataset.bit));
+  paintCircle(); drawCircleLinks(); drawTree(); drawThoth();
+  const hx=mask.toString(16).padStart(16,'0');
+  $('maskOut').textContent='0x'+hx;
+  $('binOut').innerHTML=mask.toString(2).padStart(64,'0').match(/.{8}/g).join('<br>');
+  $('count').textContent=n+' of 64 set.';
+  const inp=$('maskIn'); if(document.activeElement!==inp)inp.value=hx;
+}
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
   const p=b.dataset.p;
-  if(p==='clear')mask=0n;
-  else if(p==='all')mask=FULL;
-  else if(p==='invert')mask=~mask&FULL;
+  if(p==='clear')mask=0n;else if(p==='all')mask=FULL;else if(p==='invert')mask=~mask&FULL;
   else if(p==='diag'){mask=0n;for(let i=0;i<8;i++)mask|=1n<<BigInt(i*9);}
-  else if(p==='mirror'){let m=0n;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((mask>>BigInt(r*8+c))&1n)m|=1n<<BigInt(c*8+r);mask=m;}
+  else if(p==='mirror'){let m=0n;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(isOn(r*8+c))m|=1n<<BigInt(c*8+r);mask=m;}
   render();
 }));
-document.getElementById('labelMode').addEventListener('change',render);
-const mi=document.getElementById('maskIn');
+$('labelMode').addEventListener('change',render);
+const mi=$('maskIn');
 mi.addEventListener('input',()=>{
   const v=mi.value.trim().replace(/^0x/i,'');
-  if(/^[0-9a-f]{0,16}$/i.test(v)){mi.classList.remove('bad');mask=BigInt('0x'+(v||'0'));
-    cells.forEach((c,i)=>{const on=((mask>>BigInt(i))&1n)===1n;c.setAttribute('aria-pressed',on);});
-    document.getElementById('maskOut').textContent='0x'+mask.toString(16).padStart(16,'0');
-    document.getElementById('binOut').innerHTML=mask.toString(2).padStart(64,'0').match(/.{8}/g).join('<br>');
-    let n=0;for(let i=0;i<64;i++)if((mask>>BigInt(i))&1n)n++;
-    document.getElementById('count').textContent=n+' of 64 set.';
-  } else mi.classList.add('bad');
+  if(/^[0-9a-f]{0,16}$/i.test(v)){mi.classList.remove('bad');mask=BigInt('0x'+(v||'0'));render();}
+  else mi.classList.add('bad');
 });
 mi.addEventListener('blur',()=>{mi.classList.remove('bad');render();});
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tab')];
+function openTab(t){
+  tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on;});
+  $('labelPanel').hidden=!(t.id==='t-board'||t.id==='t-kw');
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>openTab(t));
+  t.addEventListener('keydown',e=>{
+    const d={ArrowRight:1,ArrowLeft:-1}[e.key];
+    if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();openTab(n);e.preventDefault();}
+  });
+});
 render();
 </script>
 </body>
