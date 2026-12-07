@@ -90,6 +90,8 @@ h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:60
 .cell.diag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:var(--focus);border-radius:50%}
 
 @media(max-width:440px){.board.kw{gap:2px}}
+.board.kw .cell.c2:not([aria-pressed=true]){background:var(--paper)}
+.board.kw .cell.opp::before{content:"";position:absolute;top:3px;left:3px;width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%}
 
 .hexa{display:flex;flex-direction:column;gap:clamp(1.5px, .45vw, 2.5px);width:64%;max-width:38px}
 .ln{display:flex;justify-content:space-between;height:clamp(2px, .55vw, 3px)}
@@ -192,7 +194,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-kw" role="tabpanel" aria-labelledby="t-kw" hidden>
-      <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right. Partners sit side by side with a gap between pairs; each pair is either an upside-down turn or the line-by-line opposite of its partner.</p>
+      <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right, with partners side by side. Each pair is the same figure turned upside down. A ring marks the four pairs that read the same either way up (1 and 2, 27 and 28, 29 and 30, 61 and 62), so they pair as line-by-line opposites instead. Cells 1 to 30 are the Upper Canon; 31 to 64, the Lower Canon, are tinted.</p>
       <div class="board kw" id="kwgrid" role="group" aria-label="King Wen sequence"></div>
     </div>
 
@@ -301,6 +303,8 @@ const $=id=>document.getElementById(id);
 const rev6=n=>{let r=0;for(let i=0;i<6;i++)if(n>>i&1)r|=1<<(5-i);return r;};
 const fuxiK=bit=>63-rev6(bit);           // Qian = 0, Kun = 63
 const bitByK=[];for(let b=0;b<64;b++)bitByK[fuxiK(b)]=b;
+// King Wen pairs are (1,2), (3,4) ... Each is the figure turned upside down; the four figures that read the same either way up pair as line-by-line opposites.
+const kwRel=bit=>{const k=hexByBit[bit].kw,pk=k%2?k+1:k-1,pb=bitByKw[pk];return {kw:pk,name:hexByBit[pb].name,rel:rev6(bit)===pb?'turned upside down':'opposite lines'};};
 
 /* ---------- shared bits ---------- */
 function lines(n){let s='';for(let i=5;i>=0;i--){const y=(n>>i)&1;s+=`<div class="ln ${y?'y':'n'}"><i></i>${y?'':'<i></i>'}</div>`;}return s;}
@@ -343,7 +347,7 @@ function paintDetail(){
   if(bit===null){el.className='note';el.textContent='Tap, hover, or select a hexagram.';return;}
   const u=bit>>3,l=bit&7,h=hexByBit[bit];
   const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
-  const pf=pathFor(u,l), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
+  const kr=kwRel(bit), pf=pathFor(u,l), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
   el.className='';
   el.innerHTML=
   `<span class="glyph" aria-hidden="true">${String.fromCodePoint(h.cp)}</span>
@@ -357,6 +361,8 @@ function paintDetail(){
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
     ${pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:''}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
+    <dt>King Wen pair</dt><dd>#${kr.kw} ${kr.name} · ${kr.rel}</dd>
+    <dt>Canon</dt><dd>${h.kw<=30?'Upper (1–30)':'Lower (31–64)'}</dd>
     <dt>Set</dt><dd>${isOn(bit)?'yes':'no'}</dd>
    </dl>`;
 }
@@ -400,7 +406,7 @@ function makeCell(bit,diag){
 const kwgrid=$('kwgrid'), kwCells=[];
 for(let k=1;k<=64;k++){
   const bit=bitByKw[k], b=makeCell(bit,false);
-  b.dataset.kw=k; b.style.gridColumn=[1,2,4,5,7,8,10,11][(k-1)%8]; b.style.gridRow=Math.floor((k-1)/8)+1; kwCells.push(b); kwgrid.appendChild(b);
+  if(k>30)b.classList.add('c2'); if(kwRel(bit).rel==='opposite lines')b.classList.add('opp'); b.dataset.kw=k; b.style.gridColumn=[1,2,4,5,7,8,10,11][(k-1)%8]; b.style.gridRow=Math.floor((k-1)/8)+1; kwCells.push(b); kwgrid.appendChild(b);
 }
 kwCells.forEach(b=>{
   b.addEventListener('keydown',e=>{
