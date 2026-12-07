@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>64-Bit Hexagram Board</title>
+<style>
+:root{
+  --paper:#e8ebe6; --panel:#f5f6f2; --ink:#1c2530; --mute:#5d6a74; --line:#c5cbc4;
+  --on:#1c2530; --onfg:#f5f6f2; --focus:#b4412f;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#12181f;--panel:#1b232c;--ink:#e6e9e4;--mute:#93a0a9;--line:#2f3a45;--on:#e6e9e4;--onfg:#12181f;--focus:#ef8b73}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);padding:20px}
+h1{font-size:1.25rem;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,640px) minmax(260px,1fr);gap:24px;max-width:1100px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.boardwrap{background:var(--panel);border:1px solid var(--line);padding:12px}
+.board{display:grid;grid-template-columns:44px repeat(8,1fr);gap:3px}
+.axis{font-size:.7rem;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:2px}
+.axis b{display:block;color:var(--ink);font-weight:600}
+.corner{font-size:.65rem;color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px}
+.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;cursor:pointer;font:inherit;
+  transition:background .12s,color .12s}
+.cell:hover{border-color:var(--ink)}
+.cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:2}
+.cell[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.cell.hl{box-shadow:inset 0 0 0 2px var(--focus)}
+.cell.diag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:var(--focus)}
+.hexa{display:flex;flex-direction:column;gap:2.5px;width:58%;max-width:38px}
+.ln{display:flex;justify-content:space-between;height:3px}
+.ln i{display:block;height:100%;background:currentColor}
+.ln.y i{width:100%}.ln.n i{width:44%}
+.lbl{font-size:.62rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:14px}
+.panel h2{font-size:.95rem;margin:0 0 8px;font-weight:600}
+.mask{font-family:var(--mono);font-size:.95rem;word-break:break-all}
+.mask-in{width:100%;font:inherit;font-family:var(--mono);padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.mask-in:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.mask-in.bad{border-color:var(--focus)}
+.bin{font-family:var(--mono);font-size:.72rem;color:var(--mute);margin-top:6px;line-height:1.35;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button.b,select{font:inherit;font-size:.82rem;padding:5px 9px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.b:hover{background:var(--ink);color:var(--paper)}
+button.b:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+select{background:var(--panel)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:.88rem}
+dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
+.glyph{font-size:2.6rem;line-height:1;float:right;margin-left:10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
+.note{font-size:.8rem;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>64-bit hexagram board</h1>
+<p class="sub">Each hexagram is one bit of a 64-bit word. Rows are the upper trigram, columns the lower trigram, so bit = upper × 8 + lower. Click a cell to flip its bit.</p>
+<div class="wrap">
+  <div class="boardwrap"><div class="board" id="board" role="group" aria-label="Hexagram bit board"></div></div>
+  <aside>
+    <div class="panel">
+      <h2>Mask</h2>
+      <div class="mask" id="maskOut"></div>
+      <div class="bin" id="binOut"></div>
+      <div class="row"><label class="note" for="maskIn" style="width:100%">Enter a hex mask</label>
+        <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" aria-describedby="maskNote">
+      </div>
+      <div class="note" id="maskNote" style="margin-top:4px">Up to 16 hex digits. <span id="count"></span></div>
+      <div class="row">
+        <button class="b" data-p="clear">Clear</button>
+        <button class="b" data-p="all">Fill</button>
+        <button class="b" data-p="invert">Invert</button>
+        <button class="b" data-p="diag">Same trigram</button>
+        <button class="b" data-p="mirror">Transpose</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Cell labels</h2>
+      <select id="labelMode" aria-label="Cell labels">
+        <option value="bit">Bit index</option>
+        <option value="kw">King Wen number</option>
+        <option value="name">King Wen name</option>
+        <option value="seph">Sephiroth (upper–lower)</option>
+        <option value="thoth">Thoth (upper / lower)</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div class="panel" aria-live="polite">
+      <h2>Hexagram</h2>
+      <div id="detail" class="note">Hover or focus a cell.</div>
+    </div>
+  </aside>
+</div>
+<script>
+const DATA={"hex": [{"bit": 0, "kw": 2, "name": "Kun", "cp": 19905}, {"bit": 1, "kw": 24, "name": "Fu", "cp": 19927}, {"bit": 2, "kw": 7, "name": "Shi", "cp": 19910}, {"bit": 3, "kw": 19, "name": "Lin", "cp": 19922}, {"bit": 4, "kw": 15, "name": "Qian", "cp": 19918}, {"bit": 5, "kw": 36, "name": "Ming Yi", "cp": 19939}, {"bit": 6, "kw": 46, "name": "Sheng", "cp": 19949}, {"bit": 7, "kw": 11, "name": "Tai", "cp": 19914}, {"bit": 8, "kw": 16, "name": "Yu", "cp": 19919}, {"bit": 9, "kw": 51, "name": "Zhen", "cp": 19954}, {"bit": 10, "kw": 40, "name": "Xie", "cp": 19943}, {"bit": 11, "kw": 54, "name": "Gui Mei", "cp": 19957}, {"bit": 12, "kw": 62, "name": "Xiao Guo", "cp": 19965}, {"bit": 13, "kw": 55, "name": "Feng", "cp": 19958}, {"bit": 14, "kw": 32, "name": "Heng", "cp": 19935}, {"bit": 15, "kw": 34, "name": "Da Zhuang", "cp": 19937}, {"bit": 16, "kw": 8, "name": "Bi", "cp": 19911}, {"bit": 17, "kw": 3, "name": "Zhun", "cp": 19906}, {"bit": 18, "kw": 29, "name": "Kan", "cp": 19932}, {"bit": 19, "kw": 60, "name": "Jie", "cp": 19963}, {"bit": 20, "kw": 39, "name": "Jian", "cp": 19942}, {"bit": 21, "kw": 63, "name": "Ji Ji", "cp": 19966}, {"bit": 22, "kw": 48, "name": "Jing", "cp": 19951}, {"bit": 23, "kw": 5, "name": "Xu", "cp": 19908}, {"bit": 24, "kw": 45, "name": "Cui", "cp": 19948}, {"bit": 25, "kw": 17, "name": "Sui", "cp": 19920}, {"bit": 26, "kw": 47, "name": "Kun", "cp": 19950}, {"bit": 27, "kw": 58, "name": "Dui", "cp": 19961}, {"bit": 28, "kw": 31, "name": "Xian", "cp": 19934}, {"bit": 29, "kw": 49, "name": "Ge", "cp": 19952}, {"bit": 30, "kw": 28, "name": "Da Guo", "cp": 19931}, {"bit": 31, "kw": 43, "name": "Guai", "cp": 19946}, {"bit": 32, "kw": 23, "name": "Bo", "cp": 19926}, {"bit": 33, "kw": 27, "name": "Yi", "cp": 19930}, {"bit": 34, "kw": 4, "name": "Meng", "cp": 19907}, {"bit": 35, "kw": 41, "name": "Sun", "cp": 19944}, {"bit": 36, "kw": 52, "name": "Gen", "cp": 19955}, {"bit": 37, "kw": 22, "name": "Bi", "cp": 19925}, {"bit": 38, "kw": 18, "name": "Gu", "cp": 19921}, {"bit": 39, "kw": 26, "name": "Da Chu", "cp": 19929}, {"bit": 40, "kw": 35, "name": "Jin", "cp": 19938}, {"bit": 41, "kw": 21, "name": "Shi He", "cp": 19924}, {"bit": 42, "kw": 64, "name": "Wei Ji", "cp": 19967}, {"bit": 43, "kw": 38, "name": "Kui", "cp": 19941}, {"bit": 44, "kw": 56, "name": "Lu", "cp": 19959}, {"bit": 45, "kw": 30, "name": "Li", "cp": 19933}, {"bit": 46, "kw": 50, "name": "Ding", "cp": 19953}, {"bit": 47, "kw": 14, "name": "Da You", "cp": 19917}, {"bit": 48, "kw": 20, "name": "Guan", "cp": 19923}, {"bit": 49, "kw": 42, "name": "Yi", "cp": 19945}, {"bit": 50, "kw": 59, "name": "Huan", "cp": 19962}, {"bit": 51, "kw": 61, "name": "Zhong Fu", "cp": 19964}, {"bit": 52, "kw": 53, "name": "Jian", "cp": 19956}, {"bit": 53, "kw": 37, "name": "Jia Ren", "cp": 19940}, {"bit": 54, "kw": 57, "name": "Xun", "cp": 19960}, {"bit": 55, "kw": 9, "name": "Xiao Chu", "cp": 19912}, {"bit": 56, "kw": 12, "name": "Pi", "cp": 19915}, {"bit": 57, "kw": 25, "name": "Wu Wang", "cp": 19928}, {"bit": 58, "kw": 6, "name": "Song", "cp": 19909}, {"bit": 59, "kw": 10, "name": "Lu", "cp": 19913}, {"bit": 60, "kw": 33, "name": "Dun", "cp": 19936}, {"bit": 61, "kw": 13, "name": "Tong Ren", "cp": 19916}, {"bit": 62, "kw": 44, "name": "Gou", "cp": 19947}, {"bit": 63, "kw": 1, "name": "Qian", "cp": 19904}], "tri": [["Kun", "Earth", "Yoni", "Binah", "Understanding"], ["Zhen", "Thunder", "Fire", "Geburah", "Severity"], ["K’an", "Water", "Luna", "Yesod", "Foundation"], ["Tui", "Lake", "Water", "Hod", "Splendor"], ["Gen", "Mountain", "Earth", "Malkuth", "Kingdom"], ["Li", "Fire", "Sol", "Tiphareth", "Beauty"], ["Xun", "Wind", "Air", "Chesed", "Mercy"], ["Qian", "Heaven", "Lingam", "Chokmah", "Wisdom"]]};
+const T=DATA.tri, H=DATA.hex;
+let mask=0n;
+const board=document.getElementById('board');
+const cells=[];
+const hexByBit=H.slice().sort((a,b)=>a.bit-b.bit);
+
+function lines(n){ // bit0 = bottom line, 1 = yang
+  let s='';
+  for(let i=5;i>=0;i--){const y=(n>>i)&1;s+=`<div class="ln ${y?'y':'n'}"><i></i>${y?'':'<i></i>'}</div>`;}
+  return s;
+}
+function trigLabel(i){return `<b>${T[i][0]}</b>${i.toString(2).padStart(3,'0')}`}
+
+// header row
+board.insertAdjacentHTML('beforeend','<div class="corner" aria-hidden="true">upper ↓ lower →</div>');
+for(let c=0;c<8;c++) board.insertAdjacentHTML('beforeend',`<div class="axis" data-col="${c}">${trigLabel(c)}</div>`);
+for(let r=0;r<8;r++){
+  board.insertAdjacentHTML('beforeend',`<div class="axis" data-row="${r}">${trigLabel(r)}</div>`);
+  for(let c=0;c<8;c++){
+    const bit=r*8+c, h=hexByBit[bit];
+    const b=document.createElement('button');
+    b.className='cell'+(r===c?' diag':'');
+    b.type='button'; b.dataset.bit=bit;
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label',`Bit ${bit}, hexagram ${h.kw} ${h.name}, upper ${T[r][0]}, lower ${T[c][0]}`);
+    b.innerHTML=`<div class="hexa">${lines(bit)}</div><span class="lbl"></span>`;
+    b.addEventListener('click',()=>{mask^=1n<<BigInt(bit);render();});
+    ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
+    b.addEventListener('mouseleave',()=>clearHl());
+    b.addEventListener('keydown',e=>{
+      const k={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[e.key];
+      if(k){const n=bit+k;if(n>=0&&n<64&&!((e.key=='ArrowRight'&&c==7)||(e.key=='ArrowLeft'&&c==0))){cells[n].focus();e.preventDefault();}}
+    });
+    cells.push(b); board.appendChild(b);
+  }
+}
+function labelFor(bit,mode){
+  const h=hexByBit[bit],u=bit>>3,l=bit&7;
+  switch(mode){
+    case 'bit':return String(bit);
+    case 'kw':return '#'+h.kw;
+    case 'name':return h.name;
+    case 'seph':return T[u][3].slice(0,3)+'–'+T[l][3].slice(0,3);
+    case 'thoth':return T[u][2].slice(0,3)+'/'+T[l][2].slice(0,3);
+  } return '';
+}
+function clearHl(){cells.forEach(c=>c.classList.remove('hl'));}
+function show(bit){
+  clearHl();
+  const u=bit>>3,l=bit&7,h=hexByBit[bit];
+  cells.forEach((c,i)=>{if((i>>3)===u||(i&7)===l)c.classList.add('hl');});
+  const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
+  document.getElementById('detail').className='';
+  document.getElementById('detail').innerHTML=
+  `<span class="glyph" aria-hidden="true">${String.fromCodePoint(h.cp)}</span>
+   <p style="margin:0 0 8px"><strong>#${h.kw} ${h.name}</strong></p>
+   <dl>
+    <dt>Bit</dt><dd>${bit} (${bit.toString(2).padStart(6,'0')})</dd>
+    <dt>Mask</dt><dd style="font-family:var(--mono)">0x${m}</dd>
+    <dt>Unicode</dt><dd>U+${h.cp.toString(16).toUpperCase()}</dd>
+    <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
+    <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
+    <dt>Set</dt><dd>${(mask>>BigInt(bit))&1n?'yes':'no'}</dd>
+   </dl>`;
+}
+function render(){
+  const mode=document.getElementById('labelMode').value;
+  let n=0;
+  cells.forEach((c,i)=>{
+    const on=((mask>>BigInt(i))&1n)===1n; if(on)n++;
+    c.setAttribute('aria-pressed',on);
+    c.querySelector('.lbl').textContent=labelFor(i,mode);
+  });
+  const hx=mask.toString(16).padStart(16,'0');
+  document.getElementById('maskOut').textContent='0x'+hx;
+  const bin=mask.toString(2).padStart(64,'0');
+  // show rows of 8, top row = upper Qian... bit 63 first (conventional MSB-first)
+  document.getElementById('binOut').innerHTML=bin.match(/.{8}/g).join('<br>');
+  document.getElementById('count').textContent=n+' of 64 set.';
+  const inp=document.getElementById('maskIn'); if(document.activeElement!==inp)inp.value=hx;
+}
+const FULL=(1n<<64n)-1n;
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+  const p=b.dataset.p;
+  if(p==='clear')mask=0n;
+  else if(p==='all')mask=FULL;
+  else if(p==='invert')mask=~mask&FULL;
+  else if(p==='diag'){mask=0n;for(let i=0;i<8;i++)mask|=1n<<BigInt(i*9);}
+  else if(p==='mirror'){let m=0n;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((mask>>BigInt(r*8+c))&1n)m|=1n<<BigInt(c*8+r);mask=m;}
+  render();
+}));
+document.getElementById('labelMode').addEventListener('change',render);
+const mi=document.getElementById('maskIn');
+mi.addEventListener('input',()=>{
+  const v=mi.value.trim().replace(/^0x/i,'');
+  if(/^[0-9a-f]{0,16}$/i.test(v)){mi.classList.remove('bad');mask=BigInt('0x'+(v||'0'));
+    cells.forEach((c,i)=>{const on=((mask>>BigInt(i))&1n)===1n;c.setAttribute('aria-pressed',on);});
+    document.getElementById('maskOut').textContent='0x'+mask.toString(16).padStart(16,'0');
+    document.getElementById('binOut').innerHTML=mask.toString(2).padStart(64,'0').match(/.{8}/g).join('<br>');
+    let n=0;for(let i=0;i<64;i++)if((mask>>BigInt(i))&1n)n++;
+    document.getElementById('count').textContent=n+' of 64 set.';
+  } else mi.classList.add('bad');
+});
+mi.addEventListener('blur',()=>{mi.classList.remove('bad');render();});
+render();
+</script>
+</body>
+</html>
