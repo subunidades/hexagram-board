@@ -125,7 +125,8 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
     </div>
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
-      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
+      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
+      <label class="note" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
       <svg id="thoth" viewBox="-250 -250 500 500" role="group" aria-label="Thoth forces"></svg>
     </div>
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
@@ -445,7 +446,30 @@ function drawTree(){
 const thoth=$('thoth'), TR=170, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
 const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
-for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=tp(i),b=tp(j);make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':.6,opacity:.6},thLayer);}
+const thChord={}, thLabels=make('g',{},thoth), placed=[];
+for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+  const a=tp(i),b=tp(j),linked=!!PATHINFO[pathKey(trigNode[i],trigNode[j])];
+  thChord[i+'-'+j]=make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':linked?1.6:.6,opacity:linked?1:.6},thLayer);
+}
+// label each linked pair with its path, trying positions along the line until one is clear
+for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+  const info=PATHINFO[pathKey(trigNode[i],trigNode[j])]; if(!info)continue;
+  const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*4.6+8,h=22;
+  let pos=null;
+  for(const t of [.5,.4,.6,.32,.68,.25,.75,.2,.8]){
+    const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k);return Math.abs(q[0]-x)<w/2+36&&Math.abs(q[1]-y)<h/2+36;});
+    const hitsLabel=placed.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2&&Math.abs(p[1]-y)<h);
+    if(!hitsNode&&!hitsLabel){pos=[x,y];break;}
+  }
+  if(!pos)pos=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  placed.push([pos[0],pos[1],w]);
+  const g=make('g',{transform:`translate(${pos[0]} ${pos[1]})`,'pointer-events':'none'},thLabels);
+  make('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'var(--panel)',opacity:.93},g);
+  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'8',fill:'var(--ink)','font-weight':600},g);t1.textContent=l1;
+  const t2=make('text',{y:9,'text-anchor':'middle','font-size':'8',fill:'var(--mute)'},g);t2.textContent=l2;
+}
+$('showThPaths').addEventListener('change',()=>{thLabels.style.display=$('showThPaths').checked?'':'none';});
 
 for(let i=0;i<8;i++){
   const [x,y]=tp(i);
@@ -473,6 +497,8 @@ function drawThoth(){
   litArcs('thoth',thLit,thArc);thArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
   if(f!==null){make('path',{d:thArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah2)','pointer-events':'none'},thArcs);sel.add(f>>3);sel.add(f&7);}
+  for(const k in thChord){const lk=PATHINFO[pathKey(trigNode[+k.split('-')[0]],trigNode[+k.split('-')[1]])];thChord[k].setAttribute('stroke','var(--line)');thChord[k].setAttribute('stroke-width',lk?1.6:.6);}
+  if(f!==null&&(f>>3)!==(f&7)){const ck=Math.min(f>>3,f&7)+'-'+Math.max(f>>3,f&7);if(thChord[ck]&&PATHINFO[pathKey(trigNode[f>>3],trigNode[f&7])]){thChord[ck].setAttribute('stroke','var(--focus)');thChord[ck].setAttribute('stroke-width',3.5);}}
   if(pendingUpper!==null)sel.add(pendingUpper);
   thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
