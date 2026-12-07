@@ -166,12 +166,14 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
   display:flex;
   flex-direction:column;
   gap:6px;
+  width:100%;
 }
 .bit-row{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:4px 10px;
   padding:2px 0;
 }
 .bits .bl{
@@ -203,10 +205,10 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 
 @media(max-width:480px){
   .bits{gap:8px}
-  .bit-row{gap:8px;padding:3px 0}
+  .bit-row{gap:3px 8px;padding:3px 0}
   .bits .bl{font-size:.68rem}
   .bits .bw{gap:2px}
-  .bt{width:19px;min-height:30px}
+  .bt{width:20px;min-height:30px}
 }
 
 .eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
