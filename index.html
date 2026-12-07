@@ -121,6 +121,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
       <p class="vnote" id="treeNote">Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
+      <label class="note" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
     </div>
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
@@ -241,6 +242,7 @@ function show(bit){
     <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
+    ${(()=>{const pf=pathFor(u,l);return pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:'';})()}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>Set</dt><dd>${isOn(bit)?'yes':'no'}</dd>
    </dl>`;
@@ -352,7 +354,31 @@ const PATHS=[[0,1],[0,2],[0,6],[1,2],[1,6],[1,4],[2,6],[2,5],[4,5],[4,6],[4,7],[
 const trigNode={};S.forEach((s,i)=>{if(s[3]!==null)trigNode[s[3]]=i;});
 const pathLayer=make('g',{},tree), arcLayer=make('g',{},tree), nodeLayer=make('g',{},tree);
 make('defs',{},tree).innerHTML='<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
-PATHS.forEach(([a,b])=>make('line',{x1:S[a][1],y1:S[a][2],x2:S[b][1],y2:S[b][2],stroke:'var(--line)','stroke-width':1.5},pathLayer));
+// Thoth (Crowley / Golden Dawn) path attributions, keyed by sephirah indices in S
+const PATHINFO={'0-1':[11,'Aleph','The Fool'],'0-2':[12,'Beth','The Magus'],'0-6':[13,'Gimel','The Priestess'],'1-2':[14,'Daleth','The Empress'],
+ '1-6':[15,'Heh','The Star'],'1-4':[16,'Vav','The Hierophant'],'2-6':[17,'Zain','The Lovers'],'2-5':[18,'Cheth','The Chariot'],
+ '4-5':[19,'Teth','Lust'],'4-6':[20,'Yod','The Hermit'],'4-7':[21,'Kaph','Fortune'],'5-6':[22,'Lamed','Adjustment'],
+ '5-8':[23,'Mem','The Hanged Man'],'6-7':[24,'Nun','Death'],'6-9':[25,'Samekh','Art'],'6-8':[26,'Ayin','The Devil'],
+ '7-8':[27,'Peh','The Tower'],'7-9':[28,'Tzaddi','The Emperor'],'7-10':[29,'Qoph','The Moon'],'8-9':[30,'Resh','The Sun'],
+ '8-10':[31,'Shin','The Aeon'],'9-10':[32,'Tav','The Universe']};
+const pathKey=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+const pathLines={}, pathLabels=make('g',{},tree);
+PATHS.forEach(([a,b])=>{
+  pathLines[pathKey(a,b)]=make('line',{x1:S[a][1],y1:S[a][2],x2:S[b][1],y2:S[b][2],stroke:'var(--line)','stroke-width':1.5},pathLayer);
+});
+PATHS.forEach(([a,b])=>{
+  const k=pathKey(a,b), info=PATHINFO[k], t=({'0-6':0.17,'6-9':0.35})[k]||0.5;
+  const x=S[a][1]+(S[b][1]-S[a][1])*t, y=S[a][2]+(S[b][2]-S[a][2])*t;
+  const l1=`${info[0]} ${info[1]}`, l2=info[2], w=Math.max(l1.length,l2.length)*4.3+8;
+  const g=make('g',{transform:`translate(${x} ${y})`,'pointer-events':'none'},pathLabels);
+  make('rect',{x:-w/2,y:-11,width:w,height:22,fill:'var(--panel)',opacity:.92},g);
+  const a1=make('text',{y:-1,'text-anchor':'middle','font-size':'7.5',fill:'var(--ink)','font-weight':600},g);a1.textContent=l1;
+  const a2=make('text',{y:8,'text-anchor':'middle','font-size':'7.5',fill:'var(--mute)'},g);a2.textContent=l2;
+});
+$('showPaths').addEventListener('change',()=>{pathLabels.style.display=$('showPaths').checked?'':'none';});
+function pathFor(u,l){ // hexagram's upper/lower trigram -> path between those sephiroth
+  if(u===l)return null;const k=pathKey(trigNode[u],trigNode[l]);return PATHINFO[k]?{k,info:PATHINFO[k]}:null;
+}
 let treeUpper=null; const tNodes=[];
 S.forEach((s,i)=>{
   const used=s[3]!==null;
@@ -388,6 +414,8 @@ function drawTree(){
   const sel=new Set();
   if(f!==null){make('path',{d:arcPath(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah)'},arcLayer);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
   if(treeUpper!==null)sel.add(trigNode[treeUpper]);
+  for(const k in pathLines){pathLines[k].setAttribute('stroke','var(--line)');pathLines[k].setAttribute('stroke-width',1.5);}
+  if(f!==null){const pf=pathFor(f>>3,f&7);if(pf){pathLines[pf.k].setAttribute('stroke','var(--focus)');pathLines[pf.k].setAttribute('stroke-width',3.5);}}
   tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
 }
 
