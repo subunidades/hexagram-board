@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8ebe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12181f" media="(prefers-color-scheme: dark)">
 <title>64-Bit Hexagram Geometry</title>
 <style>
 :root{
@@ -10,88 +12,172 @@
   --on:#1c2530; --onfg:#f5f6f2; --focus:#b4412f; --dim:#a9b1ab;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   --sans:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+  --tap:40px;
 }
 @media (prefers-color-scheme:dark){
   :root{--paper:#12181f;--panel:#1b232c;--ink:#e6e9e4;--mute:#93a0a9;--line:#2f3a45;--on:#e6e9e4;--onfg:#12181f;--focus:#ef8b73;--dim:#4a5762}
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);padding:20px}
-h1{font-size:1.25rem;margin:0 0 4px;font-weight:600}
-.sub{color:var(--mute);margin:0 0 14px;max-width:70ch}
-.tabs{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);max-width:1100px}
-.tab{font:inherit;font-size:.9rem;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 14px;cursor:pointer;margin-bottom:-1px}
+html{margin:0;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:clamp(14px, 1vw + 11px, 15.5px)/1.5 var(--sans);
+  padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow-x:clip;
+}
+h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:600;line-height:1.2}
+.sub{color:var(--mute);margin:0 0 14px;max-width:72ch;font-size:.92rem}
+
+/* Tabs: scrollable row on small screens, wrapping bar on wide screens */
+.tabs{
+  display:flex;gap:2px;margin-bottom:14px;
+  overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+  border-bottom:1px solid var(--line);
+  max-width:1160px;
+  padding-bottom:1px;
+}
+@media(min-width:720px){.tabs{flex-wrap:wrap;overflow-x:visible}}
+.tab{
+  font:inherit;font-size:.88rem;background:none;border:0;
+  border-bottom:3px solid transparent;color:var(--mute);
+  padding:10px 12px;min-height:var(--tap);
+  cursor:pointer;margin-bottom:-1px;white-space:nowrap;flex:0 0 auto;
+  scroll-snap-align:start;touch-action:manipulation;
+}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
-.tab:hover{color:var(--ink)}
+@media(hover:hover){.tab:hover{color:var(--ink)}}
 .tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.wrap{display:grid;grid-template-columns:minmax(0,640px) minmax(260px,1fr);gap:24px;max-width:1100px}
-@media(max-width:860px){.wrap{grid-template-columns:1fr}}
-.view{background:var(--panel);border:1px solid var(--line);padding:12px}
+
+/* Main responsive layout */
+.wrap{
+  display:grid;
+  grid-template-columns:minmax(0, 1.45fr) minmax(290px, 1fr);
+  gap:clamp(14px, 2.5vw, 24px);
+  max-width:1160px;
+  align-items:start;
+}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+
+.view{background:var(--panel);border:1px solid var(--line);padding:clamp(8px, 2vw, 14px);border-radius:2px}
 .view[hidden]{display:none}
-.vnote{font-size:.8rem;color:var(--mute);margin:0 0 10px}
-.board{display:grid;grid-template-columns:44px repeat(8,1fr);gap:3px}
-.board.kw{grid-template-columns:repeat(8,1fr)}
-.axis{font-size:.7rem;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:2px}
-.axis b{display:block;color:var(--ink);font-weight:600}
-.corner{font-size:.65rem;color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px}
-.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;cursor:pointer;font:inherit;
-  transition:background .12s,color .12s}
-.cell:hover{border-color:var(--ink)}
+.vnote{font-size:.82rem;color:var(--mute);margin:0 0 10px;line-height:1.45}
+
+/* Boards */
+.board{display:grid;grid-template-columns:clamp(30px, 7vw, 46px) repeat(8,minmax(0,1fr));gap:clamp(2px, .6vw, 4px)}
+.board.kw{grid-template-columns:repeat(8,minmax(0,1fr))}
+.axis{font-size:clamp(.56rem, 1.35vw, .72rem);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:2px 1px;min-width:0;overflow:hidden}
+.axis b{display:block;color:var(--ink);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.corner{font-size:clamp(.5rem, 1.1vw, .65rem);color:var(--mute);display:flex;align-items:flex-end;justify-content:flex-end;padding:2px;line-height:1.05;text-align:right}
+
+.cell{
+  position:relative;aspect-ratio:1;min-width:0;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(2px, .7vw, 5px);padding:clamp(2px, .6vw, 4px);
+  cursor:pointer;font:inherit;touch-action:manipulation;border-radius:1px;
+  transition:background .12s,color .12s;
+}
+@media(hover:hover){.cell:hover{border-color:var(--ink)}}
 .cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:2}
 .cell[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on)}
 .cell.hl{box-shadow:inset 0 0 0 2px var(--focus)}
 .cell.sel{outline:2px solid var(--focus);outline-offset:1px}
-.cell.diag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:var(--focus)}
-.board.kw .cell:nth-child(2n){margin-right:6px}
-.hexa{display:flex;flex-direction:column;gap:2.5px;width:58%;max-width:38px}
-.ln{display:flex;justify-content:space-between;height:3px}
+.cell.diag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;background:var(--focus);border-radius:50%}
+
+.board.kw .cell:nth-child(2n):not(:nth-child(8n)){margin-right:clamp(2px, .9vw, 6px)}
+@media(max-width:440px){
+  .board.kw{gap:2px}
+  .board.kw .cell:nth-child(2n):not(:nth-child(8n)){margin-right:2px}
+}
+
+.hexa{display:flex;flex-direction:column;gap:clamp(1.5px, .45vw, 2.5px);width:64%;max-width:38px}
+.ln{display:flex;justify-content:space-between;height:clamp(2px, .55vw, 3px)}
 .ln i{display:block;height:100%;background:currentColor}
 .ln.y i{width:100%}.ln.n i{width:44%}
-.lbl{font-size:.62rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
-svg{display:block;width:100%;height:auto;max-height:78vh}
-.node{cursor:pointer;outline:none}
+.lbl{font-size:clamp(.5rem, 1.35vw, .66rem);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+
+/* SVG views */
+svg{display:block;width:100%;height:auto;max-height:min(76dvh, 620px);touch-action:manipulation}
+.node{cursor:pointer;outline:none;touch-action:manipulation}
 .node:focus-visible{outline:none}
 .node:focus-visible .focusring{stroke:var(--focus);stroke-width:2.5}
 .focusring{fill:none;stroke:none}
-.panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:14px}
+
+/* Side panels */
+.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(12px, 2vw, 15px);margin-bottom:12px;border-radius:2px}
+.panel:last-child{margin-bottom:0}
 .panel h2{font-size:.95rem;margin:0 0 8px;font-weight:600}
-.mask{font-family:var(--mono);font-size:.95rem;word-break:break-all}
-.mask-in{width:100%;font:inherit;font-family:var(--mono);padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.mask{font-family:var(--mono);font-size:clamp(.82rem, 2.1vw, .96rem);word-break:break-all;padding:6px 8px;background:var(--paper);border:1px solid var(--line)}
+.mask-in{
+  width:100%;min-height:var(--tap);
+  font:inherit;font-family:var(--mono);
+  padding:8px 10px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);border-radius:2px;
+}
 .mask-in:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .mask-in.bad{border-color:var(--focus)}
-.bin{font-family:var(--mono);font-size:.72rem;color:var(--mute);margin-top:6px;line-height:1.35}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-button.b,select{font:inherit;font-size:.82rem;padding:5px 9px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-button.b:hover{background:var(--ink);color:var(--paper)}
-button.b:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
-select{background:var(--panel)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:.88rem}
-dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
-.glyph{font-size:2.6rem;line-height:1;float:right;margin-left:10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
-.note{font-size:.8rem;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.row.tight{gap:6px;margin-top:6px}
+.row.nowrap{flex-wrap:nowrap}
 
-.mhead{font-size:.78rem;color:var(--mute);margin:12px 0 4px}
-.mini{display:grid;grid-template-columns:auto repeat(8,1fr);gap:2px;align-items:center;font-size:.62rem;color:var(--mute)}
-.mini .rl{padding-right:4px;text-align:right;white-space:nowrap;color:var(--ink)}
-.mini .cl{text-align:center;overflow:hidden}
-.mb{aspect-ratio:1;border:1px solid var(--line);background:var(--paper);padding:0;cursor:pointer;color:var(--ink)}
+button.b,select.ctrl{
+  font:inherit;font-size:.84rem;
+  min-height:var(--tap);padding:6px 11px;
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  cursor:pointer;touch-action:manipulation;border-radius:2px;
+}
+@media(hover:hover){button.b:hover{background:var(--ink);color:var(--paper)}}
+button.b:active{background:var(--ink);color:var(--paper)}
+button.b:focus-visible,select.ctrl:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+select.ctrl{background:var(--panel);width:100%}
+
+.choice-group{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.choice{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);cursor:pointer;touch-action:manipulation}
+.choice input{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
+
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem}
+dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:break-word}
+.glyph{font-size:clamp(2rem, 7vw, 2.7rem);line-height:1;float:right;margin:0 0 8px 10px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
+.note{font-size:.82rem;color:var(--mute);line-height:1.4}
+
+.mhead{font-size:.78rem;color:var(--mute);margin:12px 0 6px;line-height:1.35}
+.mini{display:grid;grid-template-columns:minmax(44px, auto) repeat(8,minmax(0,1fr));gap:2px;align-items:center;font-size:clamp(.52rem, 1.3vw, .64rem);color:var(--mute)}
+.mini .rl{padding-right:4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.mini .cl{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb{
+  aspect-ratio:1;min-width:0;min-height:clamp(18px, 4.2vw, 24px);
+  border:1px solid var(--line);background:var(--paper);padding:0;
+  cursor:pointer;color:var(--ink);touch-action:manipulation;
+}
 .mb[aria-pressed=true]{background:var(--on);border-color:var(--on)}
 .mb.cur,.bt.cur{outline:2px solid var(--focus);outline-offset:0;position:relative;z-index:1}
 .mb:focus-visible{outline:3px solid var(--focus)}
-.bits{font-family:var(--mono);font-size:.78rem;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:center}
-.bits .bl{color:var(--mute);font-size:.66rem;white-space:nowrap}
-.bt{display:inline-block;width:1.15ch;text-align:center;color:var(--dim);cursor:pointer}
+
+.bits-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.bits{font-family:var(--mono);font-size:clamp(.68rem, 1.75vw, .8rem);display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;min-width:max-content}
+.bits .bl{color:var(--mute);font-size:.68rem;white-space:nowrap}
+.bt{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:clamp(1.25ch, 3.2vw, 1.5ch);min-height:28px;
+  text-align:center;color:var(--dim);cursor:pointer;touch-action:manipulation;
+}
 .bt.on{color:var(--ink);font-weight:700}
-.bits .bw{letter-spacing:.35ch}
-.eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums}
+.bits .bw{display:inline-flex;gap:clamp(1px, .4vw, 3px)}
+
+.eq{font-size:.82rem;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
 .eq code{font-family:var(--mono)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <h1>64-bit hexagram geometry</h1>
-<p class="sub">One 64-bit word, six layouts. Bit = upper trigram × 8 + lower trigram. Click anything to flip its bit; every view and the mask stay in sync.</p>
+<p class="sub">One 64-bit word, six layouts. Bit = upper trigram × 8 + lower trigram. Tap or click to flip a bit; every view and the mask stay in sync.</p>
 
 <div class="tabs" role="tablist" aria-label="Geometry views">
   <button class="tab" role="tab" id="t-board" aria-controls="v-board" aria-selected="true">Bit board</button>
@@ -120,17 +206,19 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
     </div>
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
-      <p class="vnote" id="treeNote">Click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
-      <label class="note" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
+      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
+      <label class="choice note" style="margin:0 0 8px"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
     </div>
+
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
-      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
-      <label class="note" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
+      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
+      <label class="choice note" style="margin:0 0 8px"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
       <svg id="thoth" viewBox="-250 -250 500 500" role="group" aria-label="Thoth forces"></svg>
     </div>
+
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
-      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
+      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
       <svg id="cube" viewBox="-250 -200 500 400" role="group" aria-label="Trigram cube"></svg>
     </div>
   </div>
@@ -142,15 +230,16 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
       <div class="mhead">Picture: each square is one bit (dark = 1). Row = upper trigram, column = lower trigram.</div>
       <div class="mini" id="mini"></div>
       <div class="mhead">Number: the same 64 bits written out, highest bit (63) on the left of the top line. Each line is one upper trigram.</div>
-      <div class="bits" id="bitsStrip"></div>
-      <div class="eq" id="eq">Hover a hexagram, square or digit to see where its bit sits.</div>
-      <div class="row"><label class="note" for="maskIn" style="width:100%">Enter a hex mask</label>
-        <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" aria-describedby="maskNote">
+      <div class="bits-wrap"><div class="bits" id="bitsStrip"></div></div>
+      <div class="eq" id="eq">Tap, hover, or focus a hexagram, square, or digit to inspect its bit.</div>
+      <div class="row">
+        <label class="note" for="maskIn" style="width:100%">Enter a hex mask</label>
+        <input class="mask-in" id="maskIn" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="maskNote">
       </div>
       <div class="note" id="maskNote" style="margin-top:4px">Up to 16 hex digits. <span id="count"></span></div>
-      <div class="row" role="radiogroup" aria-label="What a click does">
-        <label class="note"><input type="radio" name="cm" value="flip" checked> Click flips the bit</label>
-        <label class="note"><input type="radio" name="cm" value="select"> Click only selects</label>
+      <div class="choice-group" role="radiogroup" aria-label="What a tap or click does">
+        <label class="choice note"><input type="radio" name="cm" value="flip" checked> Flip bit</label>
+        <label class="choice note"><input type="radio" name="cm" value="select"> Select only</label>
         <button class="b" id="clearSel" type="button">Clear selection</button>
       </div>
       <div class="row">
@@ -161,30 +250,34 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
         <button class="b" data-p="mirror">Transpose</button>
       </div>
     </div>
+
     <div class="panel">
       <h2>Share and presets</h2>
       <label class="note" for="linkOut">Link to this exact mask and view</label>
-      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
-        <input class="mask-in" id="linkOut" readonly style="font-size:.75rem">
+      <div class="row tight nowrap">
+        <input class="mask-in" id="linkOut" readonly style="font-size:.76rem;min-width:0">
         <button class="b" id="copyLink" type="button">Copy</button>
       </div>
       <div class="note" id="copyMsg" aria-live="polite" style="min-height:1.2em"></div>
+
       <label class="note" for="presetSel" style="display:block;margin-top:8px">Presets</label>
-      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
-        <select id="presetSel" style="flex:1;min-width:0"></select>
+      <div class="row tight">
+        <select class="ctrl" id="presetSel" style="flex:1 1 160px;min-width:0"></select>
         <button class="b" id="presetLoad" type="button">Load</button>
         <button class="b" id="presetDel" type="button" hidden>Delete</button>
       </div>
+
       <label class="note" for="presetName" style="display:block;margin-top:8px">Save the current mask as</label>
-      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
-        <input class="mask-in" id="presetName" maxlength="40" autocomplete="off" style="font-family:var(--sans)">
+      <div class="row tight nowrap">
+        <input class="mask-in" id="presetName" maxlength="40" autocomplete="off" style="font-family:var(--sans);min-width:0">
         <button class="b" id="presetSave" type="button">Save</button>
       </div>
       <div class="note" id="presetMsg" aria-live="polite" style="min-height:1.2em"></div>
     </div>
+
     <div class="panel" id="labelPanel">
       <h2>Cell labels</h2>
-      <select id="labelMode" aria-label="Cell labels">
+      <select class="ctrl" id="labelMode" aria-label="Cell labels">
         <option value="bit">Bit index</option>
         <option value="kw">King Wen number</option>
         <option value="name">King Wen name</option>
@@ -193,9 +286,10 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
         <option value="none">None</option>
       </select>
     </div>
+
     <div class="panel" aria-live="polite">
       <h2>Hexagram</h2>
-      <div id="detail" class="note">Hover or focus a hexagram.</div>
+      <div id="detail" class="note">Tap, hover, or focus a hexagram.</div>
     </div>
   </aside>
 </div>
@@ -211,10 +305,9 @@ let mask=0n, selected=null, pendingUpper=null, clickMode='flip';
 const isOn=b=>((mask>>BigInt(b))&1n)===1n;
 const $=id=>document.getElementById(id);
 const rev6=n=>{let r=0;for(let i=0;i<6;i++)if(n>>i&1)r|=1<<(5-i);return r;};
-const fuxiK=bit=>63-rev6(bit);           // Qian = 0, Kun = 63
+const fuxiK=bit=>63-rev6(bit);
 const bitByK=[];for(let b=0;b<64;b++)bitByK[fuxiK(b)]=b;
 
-/* ---------- shared bits ---------- */
 function lines(n){let s='';for(let i=5;i>=0;i--){const y=(n>>i)&1;s+=`<div class="ln ${y?'y':'n'}"><i></i>${y?'':'<i></i>'}</div>`;}return s;}
 function trigLabel(i){return `<b>${T[i][0]}</b>${i.toString(2).padStart(3,'0')}`}
 function labelFor(bit,mode){
@@ -227,7 +320,6 @@ function labelFor(bit,mode){
     case 'thoth':return T[u][2].slice(0,3)+'/'+T[l][2].slice(0,3);
   } return '';
 }
-/* actions: every input calls one of these; state lives in mask, selected, hlBit, pendingUpper, clickMode */
 function activate(bit){if(clickMode==='flip')mask^=1n<<BigInt(bit);selected=bit;pendingUpper=null;render();}
 function flip(bit){activate(bit);}
 function pickTri(t){
@@ -240,19 +332,18 @@ function litArcs(key,layer,fn){
   for(let b=0;b<64;b++)if(isOn(b)){
     const d=fn(b>>3,b&7);
     make('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.28,'pointer-events':'none'},layer);
-    const h=make('path',{d,fill:'none',stroke:'transparent','stroke-width':12,'pointer-events':'stroke',style:'cursor:pointer'},layer);
+    const h=make('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'pointer-events':'stroke',style:'cursor:pointer'},layer);
     h.addEventListener('mouseenter',()=>show(b));h.addEventListener('mouseleave',clearHl);h.addEventListener('click',()=>activate(b));
   }
 }
 function make(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
 const aria=bit=>{const h=hexByBit[bit];return `Bit ${bit}, hexagram ${h.kw} ${h.name}, upper ${T[bit>>3][0]}, lower ${T[bit&7][0]}`;};
 
-/* ---------- views: highlight hooks ---------- */
 let hlBit=null;
 function show(bit){hlBit=bit;paintHl();}
 function paintDetail(){
   const bit=hlBit!==null?hlBit:selected, el=$('detail');
-  if(bit===null){el.className='note';el.textContent='Hover or select a hexagram.';return;}
+  if(bit===null){el.className='note';el.textContent='Tap, hover, or select a hexagram.';return;}
   const u=bit>>3,l=bit&7,h=hexByBit[bit];
   const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
   const pf=pathFor(u,l), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
@@ -281,9 +372,9 @@ function paintHl(){
 }
 function clearHl(){hlBit=null;paintHl();}
 
-/* ---------- 1 board ---------- */
+/* 1 board */
 const board=$('board'), boardCells=[];
-board.insertAdjacentHTML('beforeend','<div class="corner" aria-hidden="true">upper ↓ lower →</div>');
+board.insertAdjacentHTML('beforeend','<div class="corner" aria-hidden="true">up ↓<br>lo →</div>');
 for(let c=0;c<8;c++) board.insertAdjacentHTML('beforeend',`<div class="axis">${trigLabel(c)}</div>`);
 for(let r=0;r<8;r++){
   board.insertAdjacentHTML('beforeend',`<div class="axis">${trigLabel(r)}</div>`);
@@ -308,7 +399,7 @@ function makeCell(bit,diag){
   return b;
 }
 
-/* ---------- 2 King Wen ---------- */
+/* 2 King Wen */
 const kwgrid=$('kwgrid'), kwCells=[];
 for(let k=1;k<=64;k++){
   const bit=bitByKw[k], b=makeCell(bit,false);
@@ -321,7 +412,7 @@ kwCells.forEach(b=>{
   });
 });
 
-/* ---------- 3 Fu Xi circle ---------- */
+/* 3 Fu Xi circle */
 const circle=$('circle'), cNodes=[];
 const R=205, link=make('line',{stroke:'var(--focus)','stroke-width':1.2,'stroke-dasharray':'4 3',opacity:0},circle);
 const ring=make('circle',{cx:0,cy:0,r:R,fill:'none',stroke:'var(--line)','stroke-width':1},circle);
@@ -332,7 +423,6 @@ for(let k=0;k<64;k++){
   const x=R*Math.cos(ang), y=R*Math.sin(ang), deg=ang*180/Math.PI+90;
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)})`,tabindex:0,role:'button','aria-label':aria(bit),'aria-pressed':'false'},circle);
   make('rect',{x:-8,y:-9,width:16,height:18,fill:'var(--panel)',stroke:'none'},g);
-  // outermost line = top line (bit5), innermost = bottom (bit0); local y negative = outward
   for(let i=0;i<6;i++){
     const yang=bit>>i&1, yy=6-i*2.1;
     if(yang)make('rect',{x:-6.5,y:yy-0.7,width:13,height:1.5,class:'ln'},g);
@@ -370,9 +460,9 @@ function paintCircle(){
   ring.setAttribute('stroke','var(--line)');
 }
 
-/* ---------- 4 Tree of Life ---------- */
+/* 4 Tree of Life */
 const tree=$('tree');
-const S=[ // name, x, y, trigram index or null
+const S=[
  ['Kether',180,40,null],['Chokmah',290,110,7],['Binah',70,110,0],['Daath',180,160,null],
  ['Chesed',290,230,6],['Geburah',70,230,1],['Tiphareth',180,295,5],['Netzach',290,380,null],
  ['Hod',70,380,3],['Yesod',180,445,2],['Malkuth',180,522,4]];
@@ -380,7 +470,6 @@ const PATHS=[[0,1],[0,2],[0,6],[1,2],[1,6],[1,4],[2,6],[2,5],[4,5],[4,6],[4,7],[
 const trigNode={};S.forEach((s,i)=>{if(s[3]!==null)trigNode[s[3]]=i;});
 const pathLayer=make('g',{},tree), treeLit=make('g',{},tree), arcLayer=make('g',{},tree), nodeLayer=make('g',{},tree);
 make('defs',{},tree).innerHTML='<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
-// Thoth (Crowley / Golden Dawn) path attributions, keyed by sephirah indices in S
 const PATHINFO={'0-1':[11,'Aleph','The Fool'],'0-2':[12,'Beth','The Magus'],'0-6':[13,'Gimel','The Priestess'],'1-2':[14,'Daleth','The Empress'],
  '1-6':[15,'Heh','The Star'],'1-4':[16,'Vav','The Hierophant'],'2-6':[17,'Zain','The Lovers'],'2-5':[18,'Cheth','The Chariot'],
  '4-5':[19,'Teth','Lust'],'4-6':[20,'Yod','The Hermit'],'4-7':[21,'Kaph','Fortune'],'5-6':[22,'Lamed','Adjustment'],
@@ -402,7 +491,7 @@ PATHS.forEach(([a,b])=>{
   const a2=make('text',{y:8,'text-anchor':'middle','font-size':'7.5',fill:'var(--mute)'},g);a2.textContent=l2;
 });
 $('showPaths').addEventListener('change',()=>{pathLabels.style.display=$('showPaths').checked?'':'none';});
-function pathFor(u,l){ // hexagram's upper/lower trigram -> path between those sephiroth
+function pathFor(u,l){
   if(u===l)return null;const k=pathKey(trigNode[u],trigNode[l]);return PATHINFO[k]?{k,info:PATHINFO[k]}:null;
 }
 const tNodes=[];
@@ -418,14 +507,13 @@ S.forEach((s,i)=>{
   if(used){
     g.addEventListener('click',()=>treePick(s[3]));
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){treePick(s[3]);e.preventDefault();}});
-    g.addEventListener('mouseenter',()=>{});
   }
   tNodes[i]=g;
 });
 function treePick(t){pickTri(t);}
 function arcPath(u,l){
   const a=S[trigNode[u]],b=S[trigNode[l]];
-  if(u===l){const x=a[1],y=a[2];const sx=x<180?-1:x>180?1:1;return `M${x+sx*20} ${y-18} c${sx*38} -42 ${sx*38} 42 0 36`;}
+  if(u===l){const x=a[1],y=a[2];const sx=x<180?-1:1;return `M${x+sx*20} ${y-18} c${sx*38} -42 ${sx*38} 42 0 36`;}
   const mx=(a[1]+b[1])/2,my=(a[2]+b[2])/2,dx=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dy)||1;
   const off=Math.min(60,len*.28)*(u<l?1:-1);
   return `M${a[1]} ${a[2]} Q${mx-dy/len*off} ${my+dx/len*off} ${b[1]} ${b[2]}`;
@@ -441,8 +529,7 @@ function drawTree(){
   tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
 }
 
-
-/* ---------- 5 Thoth forces ---------- */
+/* 5 Thoth forces */
 const thoth=$('thoth'), TR=195, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
 const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
@@ -451,7 +538,6 @@ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
   const a=tp(i),b=tp(j),linked=!!PATHINFO[pathKey(trigNode[i],trigNode[j])];
   thChord[i+'-'+j]=make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':linked?1.6:.6,opacity:linked?1:.6},thLayer);
 }
-// label each linked pair with its path, trying positions along the line until one is clear
 for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
   const info=PATHINFO[pathKey(trigNode[i],trigNode[j])]; if(!info)continue;
   const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*4.6+8,h=22;
@@ -485,13 +571,11 @@ for(let i=0;i<8;i++){
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick();e.preventDefault();}});
   thNodes[i]=g;
 }
-const TH_HINT=$('thothNote').textContent;
 function thPick(t){pickTri(t);}
 function thArc(u,l){
   const a=tp(u),b=tp(l);
   if(u===l){const k=22,ox=a[0]/TR,oy=a[1]/TR;return `M${a[0]+ox*30-oy*14} ${a[1]+oy*30+ox*14} C${a[0]+ox*(30+k*2)-oy*40} ${a[1]+oy*(30+k*2)+ox*40} ${a[0]+ox*(30+k*2)+oy*40} ${a[1]+oy*(30+k*2)-ox*40} ${a[0]+ox*30+oy*14} ${a[1]+oy*30-ox*14}`;}
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),off=(u<l?1:-1)*len*.12;
-  // trim endpoints to node edge
   const ux=dx/len,uy=dy/len,sx=a[0]+ux*34,sy=a[1]+uy*34,ex=b[0]-ux*38,ey=b[1]-uy*38;
   return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
 }
@@ -505,8 +589,7 @@ function drawThoth(){
   thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
-
-/* ---------- mask readout (picture + number) ---------- */
+/* mask readout */
 const mini=$('mini'), miniBtns=[], bitSpans=[], strip=$('bitsStrip');
 mini.insertAdjacentHTML('beforeend','<span></span>');
 for(let c=0;c<8;c++)mini.insertAdjacentHTML('beforeend',`<span class="cl" title="lower ${T[c][0]}">${T[c][0].replace('’','').slice(0,4)}</span>`);
@@ -540,15 +623,14 @@ function paintMask(){
     miniBtns[i].classList.toggle('cur',i===f);bitSpans[i].classList.toggle('cur',i===f);
   }
   const e=$('eq');
-  if(f===null){e.textContent='Hover a hexagram, square or digit to see where its bit sits.';return;}
+  if(f===null){e.textContent='Tap, hover, or focus a hexagram, square, or digit to see where its bit sits.';return;}
   const u=f>>3,l=f&7,h=hexByBit[f];
   e.innerHTML=`<strong>#${h.kw} ${h.name}</strong>: upper <code>${u.toString(2).padStart(3,'0')}</code> (${T[u][0]}), lower <code>${l.toString(2).padStart(3,'0')}</code> (${T[l][0]})<br>`+
-    `bit = ${u} × 8 + ${l} = <strong>${f}</strong> &nbsp;·&nbsp; 6-bit <code>${f.toString(2).padStart(6,'0')}</code> &nbsp;·&nbsp; value <code>1 &lt;&lt; ${f}</code> = <code>0x${(1n<<BigInt(f)).toString(16).padStart(16,'0')}</code><br>`+
+    `bit = ${u} × 8 + ${l} = <strong>${f}</strong> · 6-bit <code>${f.toString(2).padStart(6,'0')}</code> · value <code>1 &lt;&lt; ${f}</code> = <code>0x${(1n<<BigInt(f)).toString(16).padStart(16,'0')}</code><br>`+
     `This bit is <strong>${isOn(f)?'1 (set)':'0 (clear)'}</strong>.`;
 }
 
-
-/* ---------- 6 Trigram cube ---------- */
+/* 6 Trigram cube */
 const cube=$('cube'), CPOS=[], CN=34;
 for(let i=0;i<8;i++){const x=i&1,y=(i>>1)&1,z=(i>>2)&1;CPOS[i]=[-125+x*170+y*85, 105-z*170-y*72];}
 const cCen=[CPOS.reduce((a,p)=>a+p[0],0)/8,CPOS.reduce((a,p)=>a+p[1],0)/8];
@@ -556,7 +638,6 @@ const cEdges=make('g',{},cube), cubeLit=make('g',{},cube), cArcs=make('g',{},cub
 make('defs',{},cube).innerHTML='<marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 for(let i=0;i<8;i++)for(let k=0;k<3;k++){const j=i^(1<<k);if(j>i)make('line',{x1:CPOS[i][0],y1:CPOS[i][1],x2:CPOS[j][0],y2:CPOS[j][1],stroke:'var(--line)','stroke-width':2.2,'stroke-dasharray':(i>>1&1)&&(j>>1&1)?'6 4':'none'},cEdges);}
 
-const LINE_NAME=['bottom','middle','top'];
 for(let i=0;i<8;i++){
   const g=make('g',{class:'node',transform:`translate(${CPOS[i][0]} ${CPOS[i][1]})`,tabindex:0,role:'button','aria-label':`${T[i][0]}, ${T[i][1]}, bits ${i.toString(2).padStart(3,'0')}`},cube);
   make('circle',{r:CN,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.8,class:'body'},g);
@@ -569,7 +650,6 @@ for(let i=0;i<8;i++){
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick();e.preventDefault();}});
   cNodes2[i]=g;
 }
-const CUBE_HINT=$('cubeNote').textContent;
 function cubePick(t){pickTri(t);}
 function cubeArc(u,l){
   const a=CPOS[u],b=CPOS[l];
@@ -590,7 +670,7 @@ function drawCube(){
   cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
 
-/* ---------- 7 share link and presets ---------- */
+/* 7 share link and presets */
 const bitsOf=list=>list.reduce((m,b)=>m|(1n<<BigInt(b)),0n);
 const rowBits=r=>bitsOf([...Array(8).keys()].map(c=>r*8+c));
 const colBits=c=>bitsOf([...Array(8).keys()].map(r=>r*8+c));
@@ -649,9 +729,9 @@ function updateUrl(){
   $('linkOut').value=location.href.split('#')[0]+h;
 }
 $('copyLink').addEventListener('click',async()=>{
-  const inp=$('linkOut');inp.select();
+  const inp=$('linkOut');inp.select();inp.setSelectionRange(0,inp.value.length);
   try{await navigator.clipboard.writeText(inp.value);$('copyMsg').textContent='Link copied.';}
-  catch(e){try{document.execCommand('copy');$('copyMsg').textContent='Link copied.';}catch(e2){$('copyMsg').textContent='Press Ctrl+C to copy the selected link.';}}
+  catch(e){try{document.execCommand('copy');$('copyMsg').textContent='Link copied.';}catch(e2){$('copyMsg').textContent='Select and copy the link above.';}}
 });
 function loadFromUrl(){
   const p=new URLSearchParams(location.hash.slice(1));
@@ -662,11 +742,10 @@ function loadFromUrl(){
   if(t)openTab(t);
 }
 
-
-/* ---------- hover and focus on graph nodes, notes, keys ---------- */
+/* hover and focus on graph nodes, notes, keys */
 const NOTE0={};['treeNote','thothNote','cubeNote'].forEach(id=>NOTE0[id]=$(id).textContent);
 function paintNotes(){
-  ['treeNote','thothNote','cubeNote'].forEach(id=>{$(id).textContent=pendingUpper===null?NOTE0[id]:`Upper: ${T[pendingUpper][0]}. Now click the lower trigram, or press Escape to cancel.`;});
+  ['treeNote','thothNote','cubeNote'].forEach(id=>{$(id).textContent=pendingUpper===null?NOTE0[id]:`Upper: ${T[pendingUpper][0]}. Now tap or click the lower trigram, or press Escape to cancel.`;});
 }
 function nodeHover(g,t){
   ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>{if(pendingUpper!==null)show(pendingUpper*8+t);}));
@@ -679,7 +758,7 @@ document.querySelectorAll('input[name=cm]').forEach(r=>r.addEventListener('chang
 $('clearSel').addEventListener('click',()=>{selected=null;pendingUpper=null;render();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pendingUpper!==null){pendingUpper=null;render();}});
 
-/* ---------- mask UI ---------- */
+/* mask UI */
 function render(){
   const mode=$('labelMode').value; let n=0;
   const paint=(c,i)=>{const on=isOn(i);c.setAttribute('aria-pressed',on);c.querySelector('.lbl').textContent=labelFor(i,mode);c.classList.toggle('sel',selected===i);};
@@ -708,11 +787,12 @@ mi.addEventListener('input',()=>{
 });
 mi.addEventListener('blur',()=>{mi.classList.remove('bad');render();});
 
-/* ---------- tabs ---------- */
+/* tabs */
 const tabs=[...document.querySelectorAll('.tab')];
 function openTab(t){
   tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on;});
   $('labelPanel').hidden=!(t.id==='t-board'||t.id==='t-kw');
+  t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
   if(typeof updateUrl==='function'&&typeof mask!=='undefined')updateUrl();
 }
 tabs.forEach((t,i)=>{
