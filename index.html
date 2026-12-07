@@ -91,7 +91,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
 </head>
 <body>
 <h1>64-bit hexagram geometry</h1>
-<p class="sub">One 64-bit word, five layouts. Bit = upper trigram × 8 + lower trigram. Click anything to flip its bit; every view and the mask stay in sync.</p>
+<p class="sub">One 64-bit word, six layouts. Bit = upper trigram × 8 + lower trigram. Click anything to flip its bit; every view and the mask stay in sync.</p>
 
 <div class="tabs" role="tablist" aria-label="Geometry views">
   <button class="tab" role="tab" id="t-board" aria-controls="v-board" aria-selected="true">Bit board</button>
@@ -99,6 +99,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
   <button class="tab" role="tab" id="t-circle" aria-controls="v-circle" aria-selected="false" tabindex="-1">Fu Xi circle</button>
   <button class="tab" role="tab" id="t-tree" aria-controls="v-tree" aria-selected="false" tabindex="-1">Tree of Life</button>
   <button class="tab" role="tab" id="t-thoth" aria-controls="v-thoth" aria-selected="false" tabindex="-1">Thoth forces</button>
+  <button class="tab" role="tab" id="t-cube" aria-controls="v-cube" aria-selected="false" tabindex="-1">Trigram cube</button>
 </div>
 
 <div class="wrap">
@@ -126,6 +127,10 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
       <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
       <svg id="thoth" viewBox="-250 -250 500 500" role="group" aria-label="Thoth forces"></svg>
     </div>
+    <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
+      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
+      <svg id="cube" viewBox="-250 -200 500 400" role="group" aria-label="Trigram cube"></svg>
+    </div>
   </div>
 
   <aside>
@@ -148,6 +153,27 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
         <button class="b" data-p="diag">Same trigram</button>
         <button class="b" data-p="mirror">Transpose</button>
       </div>
+    </div>
+    <div class="panel">
+      <h2>Share and presets</h2>
+      <label class="note" for="linkOut">Link to this exact mask and view</label>
+      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
+        <input class="mask-in" id="linkOut" readonly style="font-size:.75rem">
+        <button class="b" id="copyLink" type="button">Copy</button>
+      </div>
+      <div class="note" id="copyMsg" aria-live="polite" style="min-height:1.2em"></div>
+      <label class="note" for="presetSel" style="display:block;margin-top:8px">Presets</label>
+      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
+        <select id="presetSel" style="flex:1;min-width:0"></select>
+        <button class="b" id="presetLoad" type="button">Load</button>
+        <button class="b" id="presetDel" type="button" hidden>Delete</button>
+      </div>
+      <label class="note" for="presetName" style="display:block;margin-top:8px">Save the current mask as</label>
+      <div class="row" style="margin-top:4px;flex-wrap:nowrap">
+        <input class="mask-in" id="presetName" maxlength="40" autocomplete="off" style="font-family:var(--sans)">
+        <button class="b" id="presetSave" type="button">Save</button>
+      </div>
+      <div class="note" id="presetMsg" aria-live="polite" style="min-height:1.2em"></div>
     </div>
     <div class="panel" id="labelPanel">
       <h2>Cell labels</h2>
@@ -224,7 +250,7 @@ function paintHl(){
   boardCells.forEach((c,i)=>c.classList.toggle('hl',b!==null&&((i>>3)===(b>>3)||(i&7)===(b&7))));
   kwCells.forEach(c=>c.classList.remove('hl'));
   if(b!==null){const kw=hexByBit[b].kw,pair=Math.floor((kw-1)/2)*2+1;[pair,pair+1].forEach(k=>kwCells[k-1].classList.add('hl'));}
-  drawCircleLinks(); drawTree(); drawThoth(); if(typeof paintMask==='function')paintMask();
+  drawCircleLinks(); drawTree(); drawThoth(); drawCube(); if(typeof paintMask==='function')paintMask();
 }
 function clearHl(){hlBit=null;paintHl();}
 
@@ -448,13 +474,131 @@ function paintMask(){
     `This bit is <strong>${isOn(f)?'1 (set)':'0 (clear)'}</strong>.`;
 }
 
+
+/* ---------- 6 Trigram cube ---------- */
+const cube=$('cube'), CPOS=[], CN=34;
+for(let i=0;i<8;i++){const x=i&1,y=(i>>1)&1,z=(i>>2)&1;CPOS[i]=[-125+x*170+y*85, 105-z*170-y*72];}
+const cCen=[CPOS.reduce((a,p)=>a+p[0],0)/8,CPOS.reduce((a,p)=>a+p[1],0)/8];
+const cEdges=make('g',{},cube), cArcs=make('g',{},cube), cNodes2=[];
+make('defs',{},cube).innerHTML='<marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
+for(let i=0;i<8;i++)for(let k=0;k<3;k++){const j=i^(1<<k);if(j>i)make('line',{x1:CPOS[i][0],y1:CPOS[i][1],x2:CPOS[j][0],y2:CPOS[j][1],stroke:'var(--line)','stroke-width':2.2,'stroke-dasharray':(i>>1&1)&&(j>>1&1)?'6 4':'none'},cEdges);}
+let cubeUpper=null;
+const LINE_NAME=['bottom','middle','top'];
+for(let i=0;i<8;i++){
+  const g=make('g',{class:'node',transform:`translate(${CPOS[i][0]} ${CPOS[i][1]})`,tabindex:0,role:'button','aria-label':`${T[i][0]}, ${T[i][1]}, bits ${i.toString(2).padStart(3,'0')}`},cube);
+  make('circle',{r:CN,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':1.8,class:'body'},g);
+  const t1=make('text',{y:-6,'text-anchor':'middle','font-size':'13','font-weight':600,fill:'var(--ink)'},g);t1.textContent=T[i][0];
+  const t2=make('text',{y:8,'text-anchor':'middle','font-size':'10.5',fill:'var(--mute)','font-family':'var(--mono)'},g);t2.textContent=i.toString(2).padStart(3,'0');
+  const t3=make('text',{y:21,'text-anchor':'middle','font-size':'9',fill:'var(--mute)'},g);t3.textContent=T[i][1];
+  make('circle',{r:CN+4,class:'focusring'},g);
+  const pick=()=>cubePick(i);
+  g.addEventListener('click',pick);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick();e.preventDefault();}});
+  cNodes2[i]=g;
+}
+const CUBE_HINT=$('cubeNote').textContent;
+function cubePick(t){
+  if(cubeUpper===null){cubeUpper=t;drawCube();$('cubeNote').textContent=`Upper: ${T[t][0]}. Now click the lower trigram.`;}
+  else{const bit=cubeUpper*8+t;cubeUpper=null;$('cubeNote').textContent=CUBE_HINT;flip(bit);}
+}
+function cubeArc(u,l){
+  const a=CPOS[u],b=CPOS[l];
+  if(u===l){
+    let ox=a[0]-cCen[0],oy=a[1]-cCen[1];const n=Math.hypot(ox,oy)||1;ox/=n;oy/=n;
+    const bx=a[0]+ox*CN,by=a[1]+oy*CN,s=22;
+    return `M${bx-oy*s} ${by+ox*s} C${bx+ox*50-oy*45} ${by+oy*50+ox*45} ${bx+ox*50+oy*45} ${by+oy*50-ox*45} ${bx+oy*s} ${by-ox*s}`;
+  }
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,off=(u<l?1:-1)*Math.min(46,len*.2);
+  const sx=a[0]+ux*CN,sy=a[1]+uy*CN,ex=b[0]-ux*(CN+4),ey=b[1]-uy*(CN+4);
+  return `M${sx} ${sy} Q${(a[0]+b[0])/2-uy*off*2} ${(a[1]+b[1])/2+ux*off*2} ${ex} ${ey}`;
+}
+function drawCube(){
+  cArcs.replaceChildren();
+  for(let b=0;b<64;b++)if(isOn(b))make('path',{d:cubeArc(b>>3,b&7),fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.3},cArcs);
+  const f=hlBit!==null?hlBit:selected, sel=new Set();
+  if(f!==null){make('path',{d:cubeArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah3)'},cArcs);sel.add(f>>3);sel.add(f&7);}
+  if(cubeUpper!==null)sel.add(cubeUpper);
+  cNodes2.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
+}
+
+/* ---------- 7 share link and presets ---------- */
+const bitsOf=list=>list.reduce((m,b)=>m|(1n<<BigInt(b)),0n);
+const rowBits=r=>bitsOf([...Array(8).keys()].map(c=>r*8+c));
+const colBits=c=>bitsOf([...Array(8).keys()].map(r=>r*8+c));
+const BUILTIN=[
+  ['Empty',()=>0n],
+  ['Full word',()=>FULL],
+  ['Doubled trigrams (the diagonal)',()=>bitsOf([...Array(8).keys()].map(i=>i*9))],
+  ['Qian as upper (row)',()=>rowBits(7)],
+  ['Kun as upper (row)',()=>rowBits(0)],
+  ['Qian as lower (column)',()=>colBits(7)],
+  ['Kun as lower (column)',()=>colBits(0)],
+  ['Four poles: Qian, Kun, Kan, Li',()=>bitsOf([bitByKw[1],bitByKw[2],bitByKw[29],bitByKw[30]])],
+  ['Hexagram 11 and 12 (Tai, Pi)',()=>bitsOf([bitByKw[11],bitByKw[12]])],
+  ['Hexagram 63 and 64 (the last pair)',()=>bitsOf([bitByKw[63],bitByKw[64]])],
+  ['Top half of the Fu Xi circle (first 32)',()=>bitsOf([...Array(32).keys()].map(k=>bitByK[k]))]
+];
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('hexagram-presets')||'{}')||{};}catch(e){saved={};}
+function persist(){try{localStorage.setItem('hexagram-presets',JSON.stringify(saved));return true;}catch(e){return false;}}
+const presetSel=$('presetSel');
+function fillPresets(keep){
+  presetSel.replaceChildren();
+  const g1=document.createElement('optgroup');g1.label='Built in';
+  BUILTIN.forEach((p,i)=>{const o=document.createElement('option');o.value='b'+i;o.textContent=p[0];g1.appendChild(o);});
+  presetSel.appendChild(g1);
+  const names=Object.keys(saved);
+  if(names.length){const g2=document.createElement('optgroup');g2.label='Saved by you';names.forEach(n=>{const o=document.createElement('option');o.value='s'+n;o.textContent=n;g2.appendChild(o);});presetSel.appendChild(g2);}
+  if(keep)presetSel.value=keep;
+  $('presetDel').hidden=!presetSel.value.startsWith('s');
+}
+presetSel.addEventListener('change',()=>{$('presetDel').hidden=!presetSel.value.startsWith('s');});
+$('presetLoad').addEventListener('click',()=>{
+  const v=presetSel.value;
+  if(v.startsWith('b'))mask=BUILTIN[+v.slice(1)][1]();
+  else{const h=saved[v.slice(1)];if(h===undefined)return;mask=BigInt('0x'+h);}
+  selected=null;render();
+  $('presetMsg').textContent='Loaded.';
+});
+$('presetSave').addEventListener('click',()=>{
+  const n=$('presetName').value.trim(), m=$('presetMsg');
+  if(!n){m.textContent='Type a name first.';return;}
+  saved[n]=mask.toString(16).padStart(16,'0');
+  if(persist()){fillPresets('s'+n);m.textContent=`Saved “${n}”.`;$('presetName').value='';}
+  else{m.textContent='This browser blocked saving. Use the link above to keep the mask.';}
+});
+$('presetDel').addEventListener('click',()=>{
+  const v=presetSel.value;if(!v.startsWith('s'))return;
+  delete saved[v.slice(1)];persist();fillPresets();$('presetMsg').textContent='Deleted.';
+});
+fillPresets();
+
+function currentView(){return tabs.find(t=>t.getAttribute('aria-selected')==='true').id.slice(2);}
+function updateUrl(){
+  const hx=mask.toString(16).padStart(16,'0'), h=`#m=${hx}&v=${currentView()}`;
+  try{history.replaceState(null,'',h);}catch(e){}
+  $('linkOut').value=location.href.split('#')[0]+h;
+}
+$('copyLink').addEventListener('click',async()=>{
+  const inp=$('linkOut');inp.select();
+  try{await navigator.clipboard.writeText(inp.value);$('copyMsg').textContent='Link copied.';}
+  catch(e){try{document.execCommand('copy');$('copyMsg').textContent='Link copied.';}catch(e2){$('copyMsg').textContent='Press Ctrl+C to copy the selected link.';}}
+});
+function loadFromUrl(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  const m=(p.get('m')||'').trim();
+  if(/^[0-9a-f]{1,16}$/i.test(m))mask=BigInt('0x'+m);
+  const v=p.get('v'), t=tabs.find(x=>x.id==='t-'+v);
+  if(t)openTab(t);
+}
+
 /* ---------- mask UI ---------- */
 function render(){
   const mode=$('labelMode').value; let n=0;
   const paint=(c,i)=>{const on=isOn(i);c.setAttribute('aria-pressed',on);c.querySelector('.lbl').textContent=labelFor(i,mode);c.classList.toggle('sel',selected===i);};
   boardCells.forEach((c,i)=>{if(isOn(i))n++;paint(c,i);});
   kwCells.forEach(c=>paint(c,+c.dataset.bit));
-  paintCircle(); drawCircleLinks(); drawTree(); drawThoth();
+  paintCircle(); drawCircleLinks(); drawTree(); drawThoth(); drawCube(); updateUrl();
   const hx=mask.toString(16).padStart(16,'0');
   $('maskOut').textContent='0x'+hx;
   paintMask();
@@ -482,6 +626,7 @@ const tabs=[...document.querySelectorAll('.tab')];
 function openTab(t){
   tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on;});
   $('labelPanel').hidden=!(t.id==='t-board'||t.id==='t-kw');
+  if(typeof updateUrl==='function'&&typeof mask!=='undefined')updateUrl();
 }
 tabs.forEach((t,i)=>{
   t.addEventListener('click',()=>openTab(t));
@@ -490,7 +635,9 @@ tabs.forEach((t,i)=>{
     if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();openTab(n);e.preventDefault();}
   });
 });
+loadFromUrl();
 render();
+window.addEventListener('hashchange',()=>{loadFromUrl();render();});
 </script>
 </body>
 </html>
