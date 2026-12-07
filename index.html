@@ -443,7 +443,7 @@ function drawTree(){
 
 
 /* ---------- 5 Thoth forces ---------- */
-const thoth=$('thoth'), TR=170, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
+const thoth=$('thoth'), TR=195, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
 const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
 const thChord={}, thLabels=make('g',{},thoth), placed=[];
@@ -456,11 +456,13 @@ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
   const info=PATHINFO[pathKey(trigNode[i],trigNode[j])]; if(!info)continue;
   const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*4.6+8,h=22;
   let pos=null;
-  for(const t of [.5,.4,.6,.32,.68,.25,.75,.2,.8]){
-    const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
-    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k);return Math.abs(q[0]-x)<w/2+36&&Math.abs(q[1]-y)<h/2+36;});
-    const hitsLabel=placed.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2&&Math.abs(p[1]-y)<h);
-    if(!hitsNode&&!hitsLabel){pos=[x,y];break;}
+  const ts=[];for(let k=0;k<=14;k++){ts.push(.5+k*.025,.5-k*.025);}
+  const dxl=b[0]-a[0],dyl=b[1]-a[1],ll=Math.hypot(dxl,dyl),nx=-dyl/ll,ny=dxl/ll;
+  search:for(const off of [0,13,-13,26,-26])for(const t of ts){
+    const x=a[0]+dxl*t+nx*off,y=a[1]+dyl*t+ny*off;
+    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k),ex=Math.max(Math.abs(q[0]-x)-w/2,0),ey=Math.max(Math.abs(q[1]-y)-h/2,0);return Math.hypot(ex,ey)<38;});
+    const hitsLabel=placed.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+2&&Math.abs(p[1]-y)<h+2);
+    if(!hitsNode&&!hitsLabel){pos=[x,y];break search;}
   }
   if(!pos)pos=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   placed.push([pos[0],pos[1],w]);
