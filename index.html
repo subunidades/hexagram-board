@@ -91,6 +91,8 @@ h1{font-size:clamp(1.15rem, 2.2vw + .7rem, 1.4rem);margin:0 0 4px;font-weight:60
 
 @media(max-width:440px){.board.kw{gap:2px}}
 .board.kw .cell.c2:not([aria-pressed=true]){background:var(--paper)}
+.board.kw .cell.nb{outline:2px dashed var(--focus);outline-offset:-2px}
+.board.kw .cell.nb::after{content:attr(data-ln);position:absolute;right:2px;bottom:2px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:var(--focus);color:var(--paper);font:600 clamp(.5rem,1.3vw,.64rem)/13px var(--sans);text-align:center}
 .board.kw .cell.opp::before{content:"";position:absolute;top:3px;left:3px;width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%}
 
 .hexa{display:flex;flex-direction:column;gap:clamp(1.5px, .45vw, 2.5px);width:64%;max-width:38px}
@@ -234,8 +236,9 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-kw" role="tabpanel" aria-labelledby="t-kw" hidden>
-      <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right, with partners side by side. Each pair is the same figure turned upside down. A ring marks the four pairs that read the same either way up (1 and 2, 27 and 28, 29 and 30, 61 and 62), so they pair as line-by-line opposites instead. Cells 1 to 30 are the Upper Canon; 31 to 64, the Lower Canon, are tinted.</p>
+      <p class="vnote">Hexagrams 1 to 64 in King Wen order, read left to right, with partners side by side. Each pair is the same figure turned upside down. A ring marks the four pairs that read the same either way up (1 and 2, 27 and 28, 29 and 30, 61 and 62), so they pair as line-by-line opposites instead. Cells 1 to 30 are the Upper Canon; 31 to 64, the Lower Canon, are tinted. Select or hover a hexagram to see where each of its six one-line changes lands: dashed cells carry the line number (1 bottom, 6 top).</p>
       <div class="board kw" id="kwgrid" role="group" aria-label="King Wen sequence"></div>
+      <div class="pending" id="kwNb" aria-live="polite"></div>
     </div>
 
     <div class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
@@ -412,7 +415,18 @@ function paintDetail(){
 function paintHl(){
   const b=hlBit!==null?hlBit:selected;
   boardCells.forEach((c,i)=>c.classList.toggle('hl',b!==null&&((i>>3)===(b>>3)||(i&7)===(b&7))));
-  kwCells.forEach(c=>c.classList.remove('hl'));
+  kwCells.forEach(c=>{c.classList.remove('hl','nb');delete c.dataset.ln;});
+  const nbEl=$('kwNb');
+  if(b===null){nbEl.textContent='';}
+  else{
+    const k0=hexByBit[b].kw, parts=[];
+    for(let i=0;i<6;i++){
+      const nbit=b^(1<<i), h=hexByBit[nbit], c=kwCells[h.kw-1];
+      c.classList.add('nb'); c.dataset.ln=i+1;
+      const d=h.kw-k0; parts.push(`line ${i+1} → #${h.kw} ${h.name} (${d>0?'+':''}${d})`);
+    }
+    nbEl.textContent=`One-line changes from #${k0} ${hexByBit[b].name}: `+parts.join(' · ');
+  }
   if(b!==null){const kw=hexByBit[b].kw,pair=Math.floor((kw-1)/2)*2+1;[pair,pair+1].forEach(k=>kwCells[k-1].classList.add('hl'));}
   drawCircleLinks(); drawTree(); drawThoth(); drawCube(); if(typeof paintMask==='function')paintMask(); paintDetail();
 }
