@@ -242,7 +242,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-circle" role="tabpanel" aria-labelledby="t-circle" hidden>
-      <p class="vnote">Binary (Fu Xi) order from Qian at the top, running counterclockwise. Opposite points on the circle are complements, so selecting one marks its mirror with a line.</p>
+      <p class="vnote">Binary (Fu Xi) order. It starts with Qian at the top and runs counterclockwise down the left side, then starts again right of the top and runs clockwise down the right side to Kun. Opposite points are complements, so selecting one joins it to its complement with a line.</p>
       <svg id="circle" viewBox="-250 -250 500 500" role="group" aria-label="Fu Xi circle"></svg>
     </div>
 
@@ -485,10 +485,15 @@ kwCells.forEach(b=>{
 const circle=$('circle'), cNodes=[];
 const R=205, link=make('line',{stroke:'var(--focus)','stroke-width':1.2,'stroke-dasharray':'4 3',opacity:0},circle);
 const ring=make('circle',{cx:0,cy:0,r:R,fill:'none',stroke:'var(--line)','stroke-width':1},circle);
+/* keeps the complement line from crossing the centre label */
+const hub=make('circle',{cx:0,cy:12,r:54,fill:'var(--panel)',opacity:0},circle);
 const cText=make('text',{x:0,y:8,'text-anchor':'middle','font-size':'60',fill:'var(--ink)','font-family':'"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif'},circle);
 const cText2=make('text',{x:0,y:44,'text-anchor':'middle','font-size':'14',fill:'var(--mute)'},circle);
+/* Qian (k=0) runs counterclockwise down the left; k=32 restarts beside the top and runs clockwise down the right, so k and 63-k are opposite */
+const circleAng=k=>(k<32?-90-(k+.5)*360/64:-90+(k-31.5)*360/64)*Math.PI/180;
+const cwPlace=k=>k<32?63-k:k-32, cwK=p=>p<32?p+32:63-p; // place clockwise from the top
 for(let k=0;k<64;k++){
-  const bit=bitByK[k], ang=(-90-k*360/64)*Math.PI/180;
+  const bit=bitByK[k], ang=circleAng(k);
   const x=R*Math.cos(ang), y=R*Math.sin(ang), deg=ang*180/Math.PI+90;
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(2)})`,tabindex:0,role:'button','aria-label':aria(bit),'aria-pressed':'false'},circle);
   make('rect',{x:-8,y:-9,width:16,height:18,fill:'var(--panel)',stroke:'none'},g);
@@ -502,8 +507,8 @@ for(let k=0;k<64;k++){
   g.addEventListener('click',()=>flip(bit));
   g.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){flip(bit);e.preventDefault();}
-    const d={ArrowRight:-1,ArrowUp:-1,ArrowLeft:1,ArrowDown:1}[e.key];
-    if(d){cNodes[(k+d+64)%64].focus();e.preventDefault();}
+    const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+    if(d){cNodes[cwK((cwPlace(k)+d+64)%64)].focus();e.preventDefault();}
   });
   ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>show(bit)));
   g.addEventListener('mouseleave',clearHl);
@@ -511,11 +516,11 @@ for(let k=0;k<64;k++){
 }
 function drawCircleLinks(){
   const b=hlBit!==null?hlBit:selected;
-  if(b===null){link.setAttribute('opacity',0);cText.textContent='';cText2.textContent='';return;}
+  if(b===null){link.setAttribute('opacity',0);hub.setAttribute('opacity',0);cText.textContent='';cText2.textContent='';return;}
   const k=fuxiK(b), k2=63-k;
-  const pos=kk=>{const a=(-90-kk*360/64)*Math.PI/180;return [(R-18)*Math.cos(a),(R-18)*Math.sin(a)];};
+  const pos=kk=>{const a=circleAng(kk);return [(R-18)*Math.cos(a),(R-18)*Math.sin(a)];};
   const [x1,y1]=pos(k),[x2,y2]=pos(k2);
-  link.setAttribute('x1',x1);link.setAttribute('y1',y1);link.setAttribute('x2',x2);link.setAttribute('y2',y2);link.setAttribute('opacity',1);
+  link.setAttribute('x1',x1);link.setAttribute('y1',y1);link.setAttribute('x2',x2);link.setAttribute('y2',y2);link.setAttribute('opacity',1);hub.setAttribute('opacity',1);
   cText.textContent=String.fromCodePoint(hexByBit[b].cp);
   cText2.textContent=`#${hexByBit[b].kw} ${hexByBit[b].name}`;
 }
@@ -768,7 +773,7 @@ const BUILTIN=[
   ['Four poles: Qian, Kun, Kan, Li',()=>bitsOf([bitByKw[1],bitByKw[2],bitByKw[29],bitByKw[30]])],
   ['Hexagram 11 and 12 (Tai, Pi)',()=>bitsOf([bitByKw[11],bitByKw[12]])],
   ['Hexagram 63 and 64 (the last pair)',()=>bitsOf([bitByKw[63],bitByKw[64]])],
-  ['Top half of the Fu Xi circle (first 32)',()=>bitsOf([...Array(32).keys()].map(k=>bitByK[k]))]
+  ['Left half of the Fu Xi circle (first 32)',()=>bitsOf([...Array(32).keys()].map(k=>bitByK[k]))]
 ];
 let saved={};
 try{saved=JSON.parse(localStorage.getItem('hexagram-presets')||'{}')||{};}catch(e){saved={};}
