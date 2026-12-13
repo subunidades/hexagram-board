@@ -388,6 +388,15 @@ const aria=bit=>{const h=hexByBit[bit];return `Bit ${bit}, hexagram ${h.kw} ${h.
 /* ---------- views: highlight hooks ---------- */
 let hlBit=null;
 function show(bit){hlBit=bit;paintHl();}
+/* The hexagrams with no Thoth path take the 36 decan cards, in ascending bit order from 0° Aries. The order is a chosen assignment. */
+const DECANS=(()=>{const signs=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const suits=['Wands','Disks','Swords','Cups'];
+  return signs.flatMap((sign,i)=>[0,1,2].map(d=>`${(i%3)*3+d+2} of ${suits[i%4]} (${sign} ${d*10}°–${d*10+10}°)`));})();
+let decanByBit=null;
+function decanFor(bit){
+  if(!decanByBit){decanByBit={};let n=0;for(let b=0;b<64;b++)if(!pathFor(b>>3,b&7))decanByBit[b]=DECANS[n++];}
+  return decanByBit[bit];
+}
 function paintDetail(){
   const bit=hlBit!==null?hlBit:selected, el=$('detail');
   if(bit===null){el.className='note';el.textContent='Tap, hover, or select a hexagram.';return;}
@@ -405,7 +414,7 @@ function paintDetail(){
     <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
-    ${pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:''}
+    ${pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:`<dt>Thoth card</dt><dd>${decanFor(bit)}</dd>`}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>King Wen pair</dt><dd>#${kr.kw} ${kr.name} · ${kr.rel}</dd>
     <dt>Canon</dt><dd>${h.kw<=30?'Upper (1–30)':'Lower (31–64)'}</dd>
