@@ -247,19 +247,19 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
-      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
+      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Linking a hexagram to the trump on that path is this page’s own mapping. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Kether, Daath and Netzach have no trigram in this mapping.</p>
       <label class="choice note compact"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
       <div class="pending" id="treeStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
-      <p class="vnote" id="thothNote">The eight Thoth forces in trigram order, clockwise from the top. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
+      <p class="vnote" id="thothNote">The eight Thoth forces, clockwise from the top in binary order. That order is this page’s own, not the Earlier or Later Heaven arrangement. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
       <label class="choice note compact"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
       <svg id="thoth" viewBox="-275 -275 550 550" role="group" aria-label="Thoth forces"></svg>
       <div class="pending" id="thothStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
-      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
+      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube, a modern mathematical view rather than a traditional one. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
       <svg id="cube" viewBox="-250 -250 500 450" role="group" aria-label="Trigram cube"></svg>
       <div class="pending" id="cubeStatus" aria-live="polite"></div>
     </div>
@@ -329,7 +329,8 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
       </select>
     </div>
 
-    <div class="panel" aria-live="polite">
+    <div class="panel">
+      <div id="announce" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
       <h2>Hexagram</h2>
       <div id="detail" class="note">Tap, hover, or focus a hexagram.</div>
     </div>
@@ -337,9 +338,12 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 </div>
 
 <script>
-const DATA={"hex": [{"bit": 0, "kw": 2, "name": "Kun", "cp": 19905}, {"bit": 1, "kw": 24, "name": "Fu", "cp": 19927}, {"bit": 2, "kw": 7, "name": "Shi", "cp": 19910}, {"bit": 3, "kw": 19, "name": "Lin", "cp": 19922}, {"bit": 4, "kw": 15, "name": "Qian", "cp": 19918}, {"bit": 5, "kw": 36, "name": "Ming Yi", "cp": 19939}, {"bit": 6, "kw": 46, "name": "Sheng", "cp": 19949}, {"bit": 7, "kw": 11, "name": "Tai", "cp": 19914}, {"bit": 8, "kw": 16, "name": "Yu", "cp": 19919}, {"bit": 9, "kw": 51, "name": "Zhen", "cp": 19954}, {"bit": 10, "kw": 40, "name": "Xie", "cp": 19943}, {"bit": 11, "kw": 54, "name": "Gui Mei", "cp": 19957}, {"bit": 12, "kw": 62, "name": "Xiao Guo", "cp": 19965}, {"bit": 13, "kw": 55, "name": "Feng", "cp": 19958}, {"bit": 14, "kw": 32, "name": "Heng", "cp": 19935}, {"bit": 15, "kw": 34, "name": "Da Zhuang", "cp": 19937}, {"bit": 16, "kw": 8, "name": "Bi", "cp": 19911}, {"bit": 17, "kw": 3, "name": "Zhun", "cp": 19906}, {"bit": 18, "kw": 29, "name": "Kan", "cp": 19932}, {"bit": 19, "kw": 60, "name": "Jie", "cp": 19963}, {"bit": 20, "kw": 39, "name": "Jian", "cp": 19942}, {"bit": 21, "kw": 63, "name": "Ji Ji", "cp": 19966}, {"bit": 22, "kw": 48, "name": "Jing", "cp": 19951}, {"bit": 23, "kw": 5, "name": "Xu", "cp": 19908}, {"bit": 24, "kw": 45, "name": "Cui", "cp": 19948}, {"bit": 25, "kw": 17, "name": "Sui", "cp": 19920}, {"bit": 26, "kw": 47, "name": "Kun", "cp": 19950}, {"bit": 27, "kw": 58, "name": "Dui", "cp": 19961}, {"bit": 28, "kw": 31, "name": "Xian", "cp": 19934}, {"bit": 29, "kw": 49, "name": "Ge", "cp": 19952}, {"bit": 30, "kw": 28, "name": "Da Guo", "cp": 19931}, {"bit": 31, "kw": 43, "name": "Guai", "cp": 19946}, {"bit": 32, "kw": 23, "name": "Bo", "cp": 19926}, {"bit": 33, "kw": 27, "name": "Yi", "cp": 19930}, {"bit": 34, "kw": 4, "name": "Meng", "cp": 19907}, {"bit": 35, "kw": 41, "name": "Sun", "cp": 19944}, {"bit": 36, "kw": 52, "name": "Gen", "cp": 19955}, {"bit": 37, "kw": 22, "name": "Bi", "cp": 19925}, {"bit": 38, "kw": 18, "name": "Gu", "cp": 19921}, {"bit": 39, "kw": 26, "name": "Da Chu", "cp": 19929}, {"bit": 40, "kw": 35, "name": "Jin", "cp": 19938}, {"bit": 41, "kw": 21, "name": "Shi He", "cp": 19924}, {"bit": 42, "kw": 64, "name": "Wei Ji", "cp": 19967}, {"bit": 43, "kw": 38, "name": "Kui", "cp": 19941}, {"bit": 44, "kw": 56, "name": "Lu", "cp": 19959}, {"bit": 45, "kw": 30, "name": "Li", "cp": 19933}, {"bit": 46, "kw": 50, "name": "Ding", "cp": 19953}, {"bit": 47, "kw": 14, "name": "Da You", "cp": 19917}, {"bit": 48, "kw": 20, "name": "Guan", "cp": 19923}, {"bit": 49, "kw": 42, "name": "Yi", "cp": 19945}, {"bit": 50, "kw": 59, "name": "Huan", "cp": 19962}, {"bit": 51, "kw": 61, "name": "Zhong Fu", "cp": 19964}, {"bit": 52, "kw": 53, "name": "Jian", "cp": 19956}, {"bit": 53, "kw": 37, "name": "Jia Ren", "cp": 19940}, {"bit": 54, "kw": 57, "name": "Xun", "cp": 19960}, {"bit": 55, "kw": 9, "name": "Xiao Chu", "cp": 19912}, {"bit": 56, "kw": 12, "name": "Pi", "cp": 19915}, {"bit": 57, "kw": 25, "name": "Wu Wang", "cp": 19928}, {"bit": 58, "kw": 6, "name": "Song", "cp": 19909}, {"bit": 59, "kw": 10, "name": "Lu", "cp": 19913}, {"bit": 60, "kw": 33, "name": "Dun", "cp": 19936}, {"bit": 61, "kw": 13, "name": "Tong Ren", "cp": 19916}, {"bit": 62, "kw": 44, "name": "Gou", "cp": 19947}, {"bit": 63, "kw": 1, "name": "Qian", "cp": 19904}], "tri": [["Kun", "Earth", "Yoni", "Binah", "Understanding"], ["Zhen", "Thunder", "Fire", "Geburah", "Severity"], ["K’an", "Water", "Luna", "Yesod", "Foundation"], ["Tui", "Lake", "Water", "Hod", "Splendor"], ["Gen", "Mountain", "Earth", "Malkuth", "Kingdom"], ["Li", "Fire", "Sol", "Tiphareth", "Beauty"], ["Xun", "Wind", "Air", "Chesed", "Mercy"], ["Qian", "Heaven", "Lingam", "Chokmah", "Wisdom"]]};
+const DATA={"hex": [{"bit": 0, "kw": 2, "name": "Kun", "cp": 19905}, {"bit": 1, "kw": 24, "name": "Fu", "cp": 19927}, {"bit": 2, "kw": 7, "name": "Shi", "cp": 19910}, {"bit": 3, "kw": 19, "name": "Lin", "cp": 19922}, {"bit": 4, "kw": 15, "name": "Qian", "cp": 19918}, {"bit": 5, "kw": 36, "name": "Ming Yi", "cp": 19939}, {"bit": 6, "kw": 46, "name": "Sheng", "cp": 19949}, {"bit": 7, "kw": 11, "name": "Tai", "cp": 19914}, {"bit": 8, "kw": 16, "name": "Yu", "cp": 19919}, {"bit": 9, "kw": 51, "name": "Zhen", "cp": 19954}, {"bit": 10, "kw": 40, "name": "Xie", "cp": 19943}, {"bit": 11, "kw": 54, "name": "Gui Mei", "cp": 19957}, {"bit": 12, "kw": 62, "name": "Xiao Guo", "cp": 19965}, {"bit": 13, "kw": 55, "name": "Feng", "cp": 19958}, {"bit": 14, "kw": 32, "name": "Heng", "cp": 19935}, {"bit": 15, "kw": 34, "name": "Da Zhuang", "cp": 19937}, {"bit": 16, "kw": 8, "name": "Bi", "cp": 19911}, {"bit": 17, "kw": 3, "name": "Zhun", "cp": 19906}, {"bit": 18, "kw": 29, "name": "Kan", "cp": 19932}, {"bit": 19, "kw": 60, "name": "Jie", "cp": 19963}, {"bit": 20, "kw": 39, "name": "Jian", "cp": 19942}, {"bit": 21, "kw": 63, "name": "Ji Ji", "cp": 19966}, {"bit": 22, "kw": 48, "name": "Jing", "cp": 19951}, {"bit": 23, "kw": 5, "name": "Xu", "cp": 19908}, {"bit": 24, "kw": 45, "name": "Cui", "cp": 19948}, {"bit": 25, "kw": 17, "name": "Sui", "cp": 19920}, {"bit": 26, "kw": 47, "name": "Kun", "cp": 19950}, {"bit": 27, "kw": 58, "name": "Dui", "cp": 19961}, {"bit": 28, "kw": 31, "name": "Xian", "cp": 19934}, {"bit": 29, "kw": 49, "name": "Ge", "cp": 19952}, {"bit": 30, "kw": 28, "name": "Da Guo", "cp": 19931}, {"bit": 31, "kw": 43, "name": "Guai", "cp": 19946}, {"bit": 32, "kw": 23, "name": "Bo", "cp": 19926}, {"bit": 33, "kw": 27, "name": "Yi", "cp": 19930}, {"bit": 34, "kw": 4, "name": "Meng", "cp": 19907}, {"bit": 35, "kw": 41, "name": "Sun", "cp": 19944}, {"bit": 36, "kw": 52, "name": "Gen", "cp": 19955}, {"bit": 37, "kw": 22, "name": "Bi", "cp": 19925}, {"bit": 38, "kw": 18, "name": "Gu", "cp": 19921}, {"bit": 39, "kw": 26, "name": "Da Chu", "cp": 19929}, {"bit": 40, "kw": 35, "name": "Jin", "cp": 19938}, {"bit": 41, "kw": 21, "name": "Shi He", "cp": 19924}, {"bit": 42, "kw": 64, "name": "Wei Ji", "cp": 19967}, {"bit": 43, "kw": 38, "name": "Kui", "cp": 19941}, {"bit": 44, "kw": 56, "name": "Lu", "cp": 19959}, {"bit": 45, "kw": 30, "name": "Li", "cp": 19933}, {"bit": 46, "kw": 50, "name": "Ding", "cp": 19953}, {"bit": 47, "kw": 14, "name": "Da You", "cp": 19917}, {"bit": 48, "kw": 20, "name": "Guan", "cp": 19923}, {"bit": 49, "kw": 42, "name": "Yi", "cp": 19945}, {"bit": 50, "kw": 59, "name": "Huan", "cp": 19962}, {"bit": 51, "kw": 61, "name": "Zhong Fu", "cp": 19964}, {"bit": 52, "kw": 53, "name": "Jian", "cp": 19956}, {"bit": 53, "kw": 37, "name": "Jia Ren", "cp": 19940}, {"bit": 54, "kw": 57, "name": "Xun", "cp": 19960}, {"bit": 55, "kw": 9, "name": "Xiao Chu", "cp": 19912}, {"bit": 56, "kw": 12, "name": "Pi", "cp": 19915}, {"bit": 57, "kw": 25, "name": "Wu Wang", "cp": 19928}, {"bit": 58, "kw": 6, "name": "Song", "cp": 19909}, {"bit": 59, "kw": 10, "name": "Lu", "cp": 19913}, {"bit": 60, "kw": 33, "name": "Dun", "cp": 19936}, {"bit": 61, "kw": 13, "name": "Tong Ren", "cp": 19916}, {"bit": 62, "kw": 44, "name": "Gou", "cp": 19947}, {"bit": 63, "kw": 1, "name": "Qian", "cp": 19904}], "tri": [["Kūn", "Earth", "Yoni", "Binah", "Understanding"], ["Zhèn", "Thunder", "Fire", "Geburah", "Severity"], ["Kǎn", "Water", "Luna", "Yesod", "Foundation"], ["Duì", "Lake", "Water", "Hod", "Splendor"], ["Gèn", "Mountain", "Earth", "Malkuth", "Kingdom"], ["Lí", "Fire", "Sol", "Tiphareth", "Beauty"], ["Xùn", "Wind", "Air", "Chesed", "Mercy"], ["Qián", "Heaven", "Lingam", "Chokmah", "Wisdom"]]};
 const T=DATA.tri, H=DATA.hex;
 const NS='http://www.w3.org/2000/svg';
+const PINYIN='Qián,Kūn,Zhūn,Méng,Xū,Sòng,Shī,Bǐ,Xiǎo Chù,Lǚ,Tài,Pǐ,Tóng Rén,Dà Yǒu,Qiān,Yù,Suí,Gǔ,Lín,Guān,Shì Kè,Bì,Bō,Fù,Wú Wàng,Dà Chù,Yí,Dà Guò,Kǎn,Lí,Xián,Héng,Dùn,Dà Zhuàng,Jìn,Míng Yí,Jiā Rén,Kuí,Jiǎn,Xiè,Sǔn,Yì,Guài,Gòu,Cuì,Shēng,Kùn,Jǐng,Gé,Dǐng,Zhèn,Gèn,Jiàn,Guī Mèi,Fēng,Lǚ,Xùn,Duì,Huàn,Jié,Zhōng Fú,Xiǎo Guò,Jì Jì,Wèi Jì'.split(',');
+const HANZI='乾,坤,屯,蒙,需,訟,師,比,小畜,履,泰,否,同人,大有,謙,豫,隨,蠱,臨,觀,噬嗑,賁,剝,復,无妄,大畜,頤,大過,坎,離,咸,恆,遯,大壯,晉,明夷,家人,睽,蹇,解,損,益,夬,姤,萃,升,困,井,革,鼎,震,艮,漸,歸妹,豐,旅,巽,兌,渙,節,中孚,小過,既濟,未濟'.split(',');
+H.forEach(h=>{h.name=HANZI[h.kw-1]+' '+PINYIN[h.kw-1];});
 const hexByBit=H.slice().sort((a,b)=>a.bit-b.bit);
 const bitByKw=[];hexByBit.forEach(h=>bitByKw[h.kw]=h.bit);
 const FULL=(1n<<64n)-1n;
@@ -388,15 +392,9 @@ const aria=bit=>{const h=hexByBit[bit];return `Bit ${bit}, hexagram ${h.kw} ${h.
 /* ---------- views: highlight hooks ---------- */
 let hlBit=null;
 function show(bit){hlBit=bit;paintHl();}
-/* The hexagrams with no Thoth path take the 36 decan cards, in ascending bit order from 0° Aries. The order is a chosen assignment. */
-const DECANS=(()=>{const signs=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
-  const suits=['Wands','Disks','Swords','Cups'];
-  return signs.flatMap((sign,i)=>[0,1,2].map(d=>`${(i%3)*3+d+2} of ${suits[i%4]} (${sign} ${d*10}°–${d*10+10}°)`));})();
-let decanByBit=null;
-function decanFor(bit){
-  if(!decanByBit){decanByBit={};let n=0;for(let b=0;b<64;b++)if(!pathFor(b>>3,b&7))decanByBit[b]=DECANS[n++];}
-  return decanByBit[bit];
-}
+/* Crowley's court card hexagrams: upper trigram = rank, lower trigram = suit. Keys are trigram indices. */
+const RANKS={1:'Knight',3:'Queen',6:'Prince',4:'Princess'}, SUITS={1:'Wands',3:'Cups',6:'Swords',4:'Disks'};
+const courtFor=(u,l)=>RANKS[u]&&SUITS[l]?`${RANKS[u]} of ${SUITS[l]}`:null;
 function paintDetail(){
   const bit=hlBit!==null?hlBit:selected, el=$('detail');
   if(bit===null){el.className='note';el.textContent='Tap, hover, or select a hexagram.';return;}
@@ -414,7 +412,8 @@ function paintDetail(){
     <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
-    ${pf?`<dt>Thoth path</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}</dd>`:`<dt>Thoth card</dt><dd>${decanFor(bit)}</dd>`}
+    <dt>Court card</dt><dd>${courtFor(u,l)?`${courtFor(u,l)} (Crowley)`:'none'}</dd>
+    ${pf?`<dt>Path trump</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}<br><span class="note">This page’s mapping, from the path joining the two trigrams</span></dd>`:''}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>King Wen pair</dt><dd>#${kr.kw} ${kr.name} · ${kr.rel}</dd>
     <dt>Canon</dt><dd>${h.kw<=30?'Upper (1–30)':'Lower (31–64)'}</dd>
@@ -464,7 +463,7 @@ function makeCell(bit,diag){
   b.innerHTML=`<div class="hexa">${lines(bit)}</div><span class="lbl"></span>`;
   b.addEventListener('click',()=>flip(bit));
   ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
-  b.addEventListener('mouseleave',clearHl);
+  b.addEventListener('mouseleave',clearHl);b.addEventListener('blur',clearHl);
   return b;
 }
 
@@ -511,7 +510,7 @@ for(let k=0;k<64;k++){
     if(d){cNodes[cwK((cwPlace(k)+d+64)%64)].focus();e.preventDefault();}
   });
   ['mouseenter','focus'].forEach(e=>g.addEventListener(e,()=>show(bit)));
-  g.addEventListener('mouseleave',clearHl);
+  g.addEventListener('mouseleave',clearHl);g.addEventListener('blur',clearHl);
   cNodes[k]=g;
 }
 function drawCircleLinks(){
@@ -674,7 +673,7 @@ function drawThoth(){
 /* ---------- mask readout (picture + number) ---------- */
 const mini=$('mini'), miniBtns=[], bitSpans=[], strip=$('bitsStrip');
 mini.insertAdjacentHTML('beforeend','<span></span>');
-for(let c=0;c<8;c++)mini.insertAdjacentHTML('beforeend',`<span class="cl" title="lower ${T[c][0]}">${T[c][0].replace('’','').slice(0,4)}</span>`);
+for(let c=0;c<8;c++)mini.insertAdjacentHTML('beforeend',`<span class="cl" title="lower ${T[c][0]}">${T[c][0].slice(0,4)}</span>`);
 for(let r=0;r<8;r++){
   mini.insertAdjacentHTML('beforeend',`<span class="rl">${T[r][0]} ${r.toString(2).padStart(3,'0')}</span>`);
   for(let c=0;c<8;c++){
@@ -682,7 +681,7 @@ for(let r=0;r<8;r++){
     b.type='button';b.className='mb';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',aria(bit));
     b.addEventListener('click',()=>flip(bit));
     ['mouseenter','focus'].forEach(e=>b.addEventListener(e,()=>show(bit)));
-    b.addEventListener('mouseleave',clearHl);
+    b.addEventListener('mouseleave',clearHl);b.addEventListener('blur',clearHl);
     miniBtns[bit]=b;mini.appendChild(b);
   }
 }
@@ -766,12 +765,12 @@ const BUILTIN=[
   ['Empty',()=>0n],
   ['Full word',()=>FULL],
   ['Doubled trigrams (the diagonal)',()=>bitsOf([...Array(8).keys()].map(i=>i*9))],
-  ['Qian as upper (row)',()=>rowBits(7)],
-  ['Kun as upper (row)',()=>rowBits(0)],
-  ['Qian as lower (column)',()=>colBits(7)],
-  ['Kun as lower (column)',()=>colBits(0)],
-  ['Four poles: Qian, Kun, Kan, Li',()=>bitsOf([bitByKw[1],bitByKw[2],bitByKw[29],bitByKw[30]])],
-  ['Hexagram 11 and 12 (Tai, Pi)',()=>bitsOf([bitByKw[11],bitByKw[12]])],
+  ['Qián as upper (row)',()=>rowBits(7)],
+  ['Kūn as upper (row)',()=>rowBits(0)],
+  ['Qián as lower (column)',()=>colBits(7)],
+  ['Kūn as lower (column)',()=>colBits(0)],
+  ['Four poles: Qián, Kūn, Kǎn, Lí',()=>bitsOf([bitByKw[1],bitByKw[2],bitByKw[29],bitByKw[30]])],
+  ['Hexagram 11 and 12 (Tài, Pǐ)',()=>bitsOf([bitByKw[11],bitByKw[12]])],
   ['Hexagram 63 and 64 (the last pair)',()=>bitsOf([bitByKw[63],bitByKw[64]])],
   ['Left half of the Fu Xi circle (first 32)',()=>bitsOf([...Array(32).keys()].map(k=>bitByK[k]))]
 ];
@@ -858,6 +857,8 @@ function render(){
   $('maskOut').textContent='0x'+hx;
   paintMask();
   $('count').textContent=n+' of 64 set.';
+  const say=selected===null?'':`Selected ${aria(selected)}, ${isOn(selected)?'set':'clear'}`;
+  if($('announce').textContent!==say)$('announce').textContent=say;
   const inp=$('maskIn'); if(document.activeElement!==inp)inp.value=hx;
 }
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
@@ -893,6 +894,17 @@ tabs.forEach((t,i)=>{
     if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();openTab(n);e.preventDefault();}
   });
 });
+/* one tab stop per grid; arrow keys move inside it */
+function rove(els){els.forEach(el=>{el.tabIndex=-1;el.addEventListener('focus',()=>els.forEach(x=>{x.tabIndex=x===el?0:-1;}));});}
+[boardCells,kwCells,cNodes,miniBtns,bitSpans].forEach(rove);
+boardCells[0].tabIndex=kwCells[0].tabIndex=cNodes[0].tabIndex=miniBtns[0].tabIndex=bitSpans[63].tabIndex=0;
+function arrows(els,sign){els.forEach((el,i)=>el.addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[e.key];
+  if(!d)return; e.preventDefault();
+  const n=i+d*sign;
+  if(n>=0&&n<64&&(Math.abs(d)===8||(n>>3)===(i>>3)))els[n].focus();
+}));}
+arrows(miniBtns,1); arrows(bitSpans,-1);
 loadFromUrl();
 render();
 window.addEventListener('hashchange',()=>{loadFromUrl();render();});
