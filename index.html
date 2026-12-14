@@ -213,6 +213,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
 .eq code{font-family:var(--mono)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#t-cube{margin-left:24px;border-left:1px solid var(--line);padding-left:16px}
 </style>
 </head>
 <body>
@@ -225,7 +226,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
   <button class="tab" role="tab" id="t-circle" aria-controls="v-circle" aria-selected="false" tabindex="-1">Fu Xi circle</button>
   <button class="tab" role="tab" id="t-tree" aria-controls="v-tree" aria-selected="false" tabindex="-1">Tree of Life</button>
   <button class="tab" role="tab" id="t-thoth" aria-controls="v-thoth" aria-selected="false" tabindex="-1">Thoth forces</button>
-  <button class="tab" role="tab" id="t-cube" aria-controls="v-cube" aria-selected="false" tabindex="-1">Trigram cube</button>
+  <button class="tab" role="tab" id="t-cube" aria-controls="v-cube" aria-selected="false" tabindex="-1">Trigram cube · modern</button>
 </div>
 
 <div class="wrap">
@@ -247,19 +248,18 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
-      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Linking a hexagram to the trump on that path is this page’s own mapping. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Trigrams are placed as in The Book of Thoth: Kether, Chokmah and Binah stand above them (the point, Yang and Yin), and Heaven sits at Daath.</p>
+      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Trigrams are placed as in The Book of Thoth: Kether is Tao Teh, Chokmah is Yang and Binah is Yin, with the Tao above them all, and Heaven sits at Daath.</p>
       <label class="choice note compact"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
       <div class="pending" id="treeStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-thoth" role="tabpanel" aria-labelledby="t-thoth" hidden>
-      <p class="vnote" id="thothNote">The eight Thoth forces, clockwise from the top in binary order. That order is this page’s own, not the Earlier or Later Heaven arrangement. Where two forces are joined by a path on the Tree of Life, the line carries that path's Hebrew letter and trump. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
-      <label class="choice note compact"><input type="checkbox" id="showThPaths" checked> Show the Thoth trumps on the lines between forces</label>
+      <p class="vnote" id="thothNote">The eight forces Crowley gives the trigrams, placed in the traditional Earlier Heaven (Fu Xi) arrangement with Qián at the top. The arrangement is the Chinese tradition’s, not Crowley’s. Tap or click a force for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is an arc from its upper to its lower force.</p>
       <svg id="thoth" viewBox="-275 -275 550 550" role="group" aria-label="Thoth forces"></svg>
       <div class="pending" id="thothStatus" aria-live="polite"></div>
     </div>
     <div class="view" id="v-cube" role="tabpanel" aria-labelledby="t-cube" hidden>
-      <p class="vnote" id="cubeNote">The eight trigrams as the corners of a cube, a modern mathematical view rather than a traditional one. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
+      <p class="vnote" id="cubeNote">Modern mathematics, not part of the I Ching or Thoth traditions. The eight trigrams are the corners of a cube. Each edge changes exactly one line, so the bottom, middle and top lines are the three directions. Tap or click a corner for the upper trigram, then another for the lower; the hexagram between them flips.</p>
       <svg id="cube" viewBox="-250 -250 500 450" role="group" aria-label="Trigram cube"></svg>
       <div class="pending" id="cubeStatus" aria-live="polite"></div>
     </div>
@@ -402,7 +402,7 @@ function paintDetail(){
   if(bit===null){el.className='note';el.textContent='Tap, hover, or select a hexagram.';return;}
   const u=bit>>3,l=bit&7,h=hexByBit[bit];
   const m=(1n<<BigInt(bit)).toString(16).padStart(16,'0');
-  const kr=kwRel(bit), pf=pathFor(u,l), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
+  const kr=kwRel(bit), tag=hlBit!==null&&hlBit!==selected?'Preview':'Selected';
   el.className='';
   el.innerHTML=
   `<span class="glyph" aria-hidden="true">${String.fromCodePoint(h.cp)}</span>
@@ -416,7 +416,6 @@ function paintDetail(){
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
     <dt>Court card</dt><dd>${courtFor(u,l)?`${courtFor(u,l)} (Crowley)${bit===27?'<br><span class="note">The text read prints “8th hexagram, Tui”; Tui is #58</span>':''}`:'none'}</dd>
     ${SMALL[bit]?`<dt>Small card</dt><dd>${SMALL[bit]} (Crowley)</dd>`:''}
-    ${pf?`<dt>Path trump</dt><dd>${pf.info[0]} ${pf.info[1]}: ${pf.info[2]}<br><span class="note">This page’s mapping, from the path joining the two trigrams</span></dd>`:''}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>King Wen pair</dt><dd>#${kr.kw} ${kr.name} · ${kr.rel}</dd>
     <dt>Canon</dt><dd>${h.kw<=30?'Upper (1–30)':'Lower (31–64)'}</dd>
@@ -569,9 +568,6 @@ PATHS.forEach(([a,b])=>{
   const a2=make('text',{y:8,'text-anchor':'middle','font-size':'7.5',fill:'var(--mute)'},g);a2.textContent=l2;
 });
 $('showPaths').addEventListener('change',()=>{pathLabels.style.display=$('showPaths').checked?'':'none';});
-function pathFor(u,l){ // hexagram's upper/lower trigram -> path between those sephiroth
-  if(u===l)return null;const k=pathKey(trigNode[u],trigNode[l]);return PATHINFO[k]?{k,info:PATHINFO[k]}:null;
-}
 const tNodes=[];
 S.forEach((s,i)=>{
   const used=s[3]!==null;
@@ -581,6 +577,8 @@ S.forEach((s,i)=>{
   make('circle',{r:27,fill:'var(--panel)',stroke:used?'var(--ink)':'var(--dim)','stroke-width':used?1.8:1.2,'stroke-dasharray':s[0]==='Daath'?'3 3':'none',class:'body'},g);
   const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'9.5',fill:used?'var(--ink)':'var(--dim)','font-weight':used?600:400},g);t1.textContent=s[0];
   if(used){const t2=make('text',{y:11,'text-anchor':'middle','font-size':'8.5',fill:'var(--mute)'},g);t2.textContent=T[s[3]][0]+' '+s[3].toString(2).padStart(3,'0');}
+  const top={Kether:'Tao Teh',Chokmah:'Yang',Binah:'Yin'}[s[0]];
+  if(top){const t3=make('text',{y:11,'text-anchor':'middle','font-size':'8.5',fill:'var(--mute)'},g);t3.textContent=top;}
   make('circle',{r:31,class:'focusring'},g);
   if(used){
     g.addEventListener('click',()=>treePick(s[3]));
@@ -603,43 +601,14 @@ function drawTree(){
   const sel=new Set();
   if(f!==null){make('path',{d:arcPath(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah)','pointer-events':'none'},arcLayer);sel.add(trigNode[f>>3]);sel.add(trigNode[f&7]);}
   if(pendingUpper!==null)sel.add(trigNode[pendingUpper]);
-  for(const k in pathLines){pathLines[k].setAttribute('stroke','var(--line)');pathLines[k].setAttribute('stroke-width',1.5);}
-  if(f!==null){const pf=pathFor(f>>3,f&7);if(pf){pathLines[pf.k].setAttribute('stroke','var(--focus)');pathLines[pf.k].setAttribute('stroke-width',3.5);}}
   tNodes.forEach((g,i)=>{const on=sel.has(i);const c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':(S[i][3]!==null?'var(--ink)':'var(--dim)'));c.setAttribute('stroke-width',on?3:(S[i][3]!==null?1.8:1.2));});
 }
 
 
 /* ---------- 5 Thoth forces ---------- */
-const thoth=$('thoth'), TR=195, tp=i=>{const a=(-90+i*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
+const thoth=$('thoth'), TR=195, WHEEL=[7,6,2,4,0,1,5,3], tp=i=>{const a=(-90+WHEEL.indexOf(i)*45)*Math.PI/180;return [TR*Math.cos(a),TR*Math.sin(a),a];};
 const thLayer=make('g',{},thoth), thLit=make('g',{},thoth), thArcs=make('g',{},thoth), thNodes=[];
 make('defs',{},thoth).innerHTML='<marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--focus)"/></marker>';
-const thChord={}, thLabels=make('g',{},thoth), placed=[];
-for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
-  const a=tp(i),b=tp(j),linked=!!PATHINFO[pathKey(trigNode[i],trigNode[j])];
-  thChord[i+'-'+j]=make('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--line)','stroke-width':linked?1.6:.6,opacity:linked?1:.6},thLayer);
-}
-// label each linked pair with its path, trying positions along the line until one is clear
-for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
-  const info=PATHINFO[pathKey(trigNode[i],trigNode[j])]; if(!info)continue;
-  const a=tp(i),b=tp(j),l1=`${info[0]} ${info[1]}`,l2=info[2],w=Math.max(l1.length,l2.length)*4.6+8,h=22;
-  let pos=null;
-  const ts=[];for(let k=0;k<=14;k++){ts.push(.5+k*.025,.5-k*.025);}
-  const dxl=b[0]-a[0],dyl=b[1]-a[1],ll=Math.hypot(dxl,dyl),nx=-dyl/ll,ny=dxl/ll;
-  search:for(const off of [0,13,-13,26,-26])for(const t of ts){
-    const x=a[0]+dxl*t+nx*off,y=a[1]+dyl*t+ny*off;
-    const hitsNode=[...Array(8).keys()].some(k=>{const q=tp(k),ex=Math.max(Math.abs(q[0]-x)-w/2,0),ey=Math.max(Math.abs(q[1]-y)-h/2,0);return Math.hypot(ex,ey)<38;});
-    const hitsLabel=placed.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+2&&Math.abs(p[1]-y)<h+2);
-    if(!hitsNode&&!hitsLabel){pos=[x,y];break search;}
-  }
-  if(!pos)pos=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-  placed.push([pos[0],pos[1],w]);
-  const g=make('g',{transform:`translate(${pos[0]} ${pos[1]})`,'pointer-events':'none'},thLabels);
-  make('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'var(--panel)',opacity:.93},g);
-  const t1=make('text',{y:-1,'text-anchor':'middle','font-size':'8',fill:'var(--ink)','font-weight':600},g);t1.textContent=l1;
-  const t2=make('text',{y:9,'text-anchor':'middle','font-size':'8',fill:'var(--mute)'},g);t2.textContent=l2;
-}
-$('showThPaths').addEventListener('change',()=>{thLabels.style.display=$('showThPaths').checked?'':'none';});
-
 for(let i=0;i<8;i++){
   const [x,y]=tp(i);
   const g=make('g',{class:'node',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`,tabindex:0,role:'button','aria-label':`${T[i][2]}, trigram ${T[i][0]}`},thoth);
@@ -666,8 +635,6 @@ function drawThoth(){
   litArcs('thoth',thLit,thArc);thArcs.replaceChildren();
   const f=hlBit!==null?hlBit:selected, sel=new Set();
   if(f!==null){make('path',{d:thArc(f>>3,f&7),fill:'none',stroke:'var(--focus)','stroke-width':2.4,'marker-end':'url(#ah2)','pointer-events':'none'},thArcs);sel.add(f>>3);sel.add(f&7);}
-  for(const k in thChord){const lk=PATHINFO[pathKey(trigNode[+k.split('-')[0]],trigNode[+k.split('-')[1]])];thChord[k].setAttribute('stroke','var(--line)');thChord[k].setAttribute('stroke-width',lk?1.6:.6);}
-  if(f!==null&&(f>>3)!==(f&7)){const ck=Math.min(f>>3,f&7)+'-'+Math.max(f>>3,f&7);if(thChord[ck]&&PATHINFO[pathKey(trigNode[f>>3],trigNode[f&7])]){thChord[ck].setAttribute('stroke','var(--focus)');thChord[ck].setAttribute('stroke-width',3.5);}}
   if(pendingUpper!==null)sel.add(pendingUpper);
   thNodes.forEach((g,i)=>{const on=sel.has(i),c=g.querySelector('.body');c.setAttribute('stroke',on?'var(--focus)':'var(--ink)');c.setAttribute('stroke-width',on?3:1.8);});
 }
