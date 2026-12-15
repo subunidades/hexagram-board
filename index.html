@@ -248,7 +248,7 @@ dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;word-break:br
     </div>
 
     <div class="view" id="v-tree" role="tabpanel" aria-labelledby="t-tree" hidden>
-      <p class="vnote" id="treeNote">Tap or click a sephirah for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower sephirah. Trigrams are placed as in The Book of Thoth: Kether is Tao Teh, Chokmah is Yang and Binah is Yin, with the Tao above them all, and Heaven sits at Daath.</p>
+      <p class="vnote" id="treeNote">Tap or click a station for the upper trigram, then another for the lower; the hexagram between them flips. Each lit hexagram is drawn as an arc from its upper to its lower station. Trigrams are placed as in The Book of Thoth: Kether is Tao Teh, Chokmah is Yang and Binah is Yin, with the Tao above them all, and Heaven sits at Daath.</p>
       <label class="choice note compact"><input type="checkbox" id="showPaths" checked> Show the 22 Thoth paths (path number, Hebrew letter, trump)</label>
       <svg id="tree" viewBox="0 0 360 560" role="group" aria-label="Tree of Life"></svg>
       <div class="pending" id="treeStatus" aria-live="polite"></div>
@@ -414,7 +414,7 @@ function paintDetail(){
     <dt>Fu Xi place</dt><dd>${fuxiK(bit)+1} of 64</dd>
     <dt>Upper</dt><dd>${T[u][0]} · ${T[u][1]} · ${T[u][2]} · ${T[u][3]}</dd>
     <dt>Lower</dt><dd>${T[l][0]} · ${T[l][1]} · ${T[l][2]} · ${T[l][3]}</dd>
-    <dt>Court card</dt><dd>${courtFor(u,l)?`${courtFor(u,l)} (Crowley)${bit===27?'<br><span class="note">The text read prints “8th hexagram, Tui”; Tui is #58</span>':''}`:'none'}</dd>
+    <dt>Court card</dt><dd>${courtFor(u,l)?`${courtFor(u,l)} (Crowley)${bit===27?'<br><span class="note">The <i>Book of Thoth</i> text used here prints “8th hexagram, Tui”; Tui is #58</span>':''}`:'none'}</dd>
     ${SMALL[bit]?`<dt>Small card</dt><dd>${SMALL[bit]} (Crowley)</dd>`:''}
     <dt>Complement</dt><dd>#${hexByBit[63-bit].kw} ${hexByBit[63-bit].name}</dd>
     <dt>King Wen pair</dt><dd>#${kr.kw} ${kr.name} · ${kr.rel}</dd>
